@@ -1,0 +1,4815 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>MediPredict AI | Intelligent Health Assessment</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='style.css') }}"
+    >
+
+<style>
+
+/* =========================================================
+   PHASE A2 — PREDICTION EXPERIENCE
+   ========================================================= */
+
+.analyzing-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(8, 20, 32, 0.62);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+
+.analyzing-overlay.show {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+}
+
+.analyzing-box {
+    width: min(460px, 100%);
+    padding: 36px 30px;
+    text-align: center;
+    border: 1px solid rgba(255,255,255,.55);
+    border-radius: 24px;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 24px 70px rgba(0,0,0,.25);
+    transform: translateY(16px) scale(.98);
+    transition: transform .3s ease;
+}
+
+.analyzing-overlay.show .analyzing-box {
+    transform: translateY(0) scale(1);
+}
+
+.analyzing-spinner {
+    width: 68px;
+    height: 68px;
+    margin: 0 auto 20px;
+    border: 5px solid rgba(15, 128, 145, .14);
+    border-top-color: #0f8091;
+    border-right-color: #0f8091;
+    border-radius: 50%;
+    animation: mediSpin .9s linear infinite;
+}
+
+@keyframes mediSpin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.analyzing-box h2 {
+    margin: 0 0 8px;
+}
+
+.analyzing-box p {
+    margin: 0 0 22px;
+}
+
+.analysis-steps {
+    display: grid;
+    gap: 9px;
+    text-align: left;
+}
+
+.analysis-step {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(15,128,145,.07);
+    font-size: 13px;
+    color: #647586;
+}
+
+.analysis-step span {
+    width: 20px;
+    height: 20px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #dceff2;
+    color: #0f8091;
+    font-weight: 800;
+}
+
+.analysis-step.active {
+    color: #17212b;
+    font-weight: 700;
+}
+
+.analysis-step.active span {
+    animation: stepPulse 1s ease-in-out infinite;
+}
+
+@keyframes stepPulse {
+    50% {
+        transform: scale(1.12);
+    }
+}
+
+.confidence {
+    min-width: 180px;
+}
+
+.confidence-number {
+    transition: color .25s ease;
+}
+
+.confidence-number.confidence-low {
+    color: #c47b16;
+}
+
+.confidence-number.confidence-moderate {
+    color: #0f8091;
+}
+
+.confidence-number.confidence-high {
+    color: #16804b;
+}
+
+.confidence-status {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-top: 8px;
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+}
+
+.confidence-status.low {
+    color: #8b5a0b;
+    background: #fff1d7;
+}
+
+.confidence-status.moderate {
+    color: #0b6875;
+    background: #dff3f5;
+}
+
+.confidence-status.high {
+    color: #12683f;
+    background: #dcf5e8;
+}
+
+.confidence-note {
+    margin-top: 10px;
+    font-size: 13px;
+    line-height: 1.5;
+    color: #6d7d8d;
+    max-width: 230px;
+    margin-left: auto;
+}
+
+.result-actions {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+}
+
+.new-prediction-btn {
+    min-width: 190px;
+}
+
+.result-panel .result-card,
+.result-panel .disclaimer {
+    animation: resultReveal .45s ease both;
+}
+
+.result-panel .result-card:nth-child(2) {
+    animation-delay: .04s;
+}
+
+.result-panel .result-card:nth-child(3) {
+    animation-delay: .08s;
+}
+
+.result-panel .result-card:nth-child(4) {
+    animation-delay: .12s;
+}
+
+.result-panel .result-card:nth-child(5) {
+    animation-delay: .16s;
+}
+
+.result-panel .result-card:nth-child(6) {
+    animation-delay: .20s;
+}
+
+@keyframes resultReveal {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+
+/* =========================================================
+   B11 — IMPROVED ASSESSMENT EXPERIENCE
+   ========================================================= */
+
+.assessment-progress {
+    margin: 0 0 22px;
+}
+
+.progress-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 8px;
+}
+
+.progress-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: #526273;
+}
+
+.progress-step {
+    font-size: 12px;
+    font-weight: 800;
+    color: #0f8091;
+}
+
+.assessment-progress-track {
+    width: 100%;
+    height: 8px;
+    background: #e7eef2;
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.assessment-progress-fill {
+    width: 33.33%;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg,#0f8091,#16804b);
+    transition: width .35s ease;
+}
+
+.selected-symptoms-box {
+    margin-top: 16px;
+    padding: 15px;
+    border: 1px solid #dce8ec;
+    border-radius: 14px;
+    background: #f8fbfc;
+    min-height: 55px;
+}
+
+.selected-symptoms-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 10px;
+}
+
+.selected-symptoms-title {
+    font-size: 13px;
+    font-weight: 800;
+    color: #263746;
+}
+
+.selected-symptoms-clear {
+    border: none;
+    background: transparent;
+    color: #c04747;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 4px 7px;
+}
+
+.selected-symptoms-clear:hover {
+    text-decoration: underline;
+}
+
+.selected-chip-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.selected-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 7px 10px;
+    border-radius: 999px;
+    background: #e3f3f5;
+    color: #0b6875;
+    border: 1px solid #c5e7eb;
+    font-size: 12px;
+    font-weight: 700;
+    animation: chipAppear .2s ease both;
+}
+
+.selected-chip-remove {
+    width: 19px;
+    height: 19px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border: none;
+    border-radius: 50%;
+    background: rgba(15, 128, 145, .12);
+    color: #0b6875;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+.selected-chip-remove:hover {
+    background: #0f8091;
+    color: white;
+}
+
+.no-selected-symptoms {
+    color: #788898;
+    font-size: 12px;
+    margin: 0;
+}
+
+@keyframes chipAppear {
+    from {
+        opacity: 0;
+        transform: scale(.92);
+    }
+
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.selection-counter {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 13px;
+}
+
+.selection-counter strong {
+    color: #0f8091;
+    font-size: 15px;
+}
+
+.field.invalid input,
+.field.invalid select {
+    border-color: #d95353 !important;
+    box-shadow: 0 0 0 3px rgba(217, 83, 83, .08);
+}
+
+.field.valid input,
+.field.valid select {
+    border-color: #45a56f !important;
+}
+
+.field-error {
+    display: none;
+    margin-top: 6px;
+    color: #c04747;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.field.invalid .field-error {
+    display: block;
+}
+
+.symptom-search-empty {
+    display: none;
+    padding: 18px;
+    text-align: center;
+    color: #738392;
+    font-size: 13px;
+    border: 1px dashed #ccd9df;
+    border-radius: 12px;
+    margin-top: 12px;
+}
+
+.predict-btn:disabled {
+    opacity: .65;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.predict-btn.ready {
+    box-shadow: 0 8px 22px rgba(15, 128, 145, .18);
+}
+
+body.dark-mode .selected-symptoms-box {
+    background: rgba(255,255,255,.04);
+    border-color: rgba(255,255,255,.10);
+}
+
+body.dark-mode .selected-symptoms-title {
+    color: #e6edf3;
+}
+
+body.dark-mode .no-selected-symptoms {
+    color: #94a3b8;
+}
+
+body.dark-mode .assessment-progress-track {
+    background: rgba(255,255,255,.10);
+}
+
+body.dark-mode .progress-label {
+    color: #aebbc7;
+}
+
+body.dark-mode .selected-chip {
+    background: rgba(15,128,145,.15);
+    border-color: rgba(15,128,145,.35);
+    color: #8ee1e8;
+}
+
+@media (max-width: 650px) {
+
+    .result-top {
+        gap: 20px;
+    }
+
+    .confidence {
+        min-width: 0;
+    }
+
+    .confidence-note {
+        margin-left: 0;
+    }
+
+    .result-actions {
+        flex-direction: column;
+    }
+
+    .new-prediction-btn {
+        width: 100%;
+    }
+
+    .progress-top {
+        align-items: flex-start;
+        flex-direction: column;
+        gap: 4px;
+    }
+
+    .selected-symptoms-header {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .selected-chip {
+        font-size: 11px;
+    }
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+<div class="bg-orb orb-one"></div>
+<div class="bg-orb orb-two"></div>
+
+
+<header class="topbar">
+
+    <div class="brand">
+
+        <div class="brand-icon">✚</div>
+
+        <div>
+            <div class="brand-name">
+                MediPredict<span>AI</span>
+            </div>
+
+            <div class="brand-sub">
+                Intelligent Health Assessment
+            </div>
+        </div>
+
+    </div>
+
+
+    <div class="header-right">
+
+        <div class="privacy-pill">
+            🔒 Private assessment
+        </div>
+
+        <div class="status-pill">
+            <span></span>
+            AI MODEL ONLINE
+        </div>
+
+        <button
+            id="themeToggle"
+            class="theme-toggle"
+            type="button"
+            aria-label="Switch to dark mode"
+            aria-pressed="false"
+        >
+            <span class="theme-icon" id="themeIcon">☾</span>
+            <span id="themeText">Dark mode</span>
+        </button>
+
+    </div>
+
+</header>
+
+
+<main class="container">
+
+
+    <!-- HERO -->
+
+    <section class="hero practical-hero">
+
+        <div class="hero-copy">
+
+            <div class="eyebrow">
+                AI / MACHINE LEARNING LAB PROJECT
+            </div>
+
+            <h1>
+                Start your <span>health assessment</span>.
+            </h1>
+
+            <p class="hero-text">
+                Enter basic patient information, choose the symptoms being experienced,
+                and let the trained machine-learning model generate a best-matching disease category.
+            </p>
+
+            <div class="hero-points">
+
+                <div>
+                    <span>✓</span>
+                    Patient-focused input
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    230 trained symptom features
+                </div>
+
+                <div>
+                    <span>✓</span>
+                    Specialist & health information
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="hero-card practical-card">
+
+            <div class="hero-card-icon">🩺</div>
+
+            <strong>Assessment workflow</strong>
+
+            <div class="workflow-mini">
+
+                <span>01</span>
+                Patient details
+
+                <span>02</span>
+                Symptoms
+
+                <span>03</span>
+                AI result
+
+            </div>
+
+            <small>
+                Educational demonstration · Not a medical diagnosis
+            </small>
+
+        </div>
+
+    </section>
+
+
+    <!-- PATIENT DETAILS -->
+
+    <section class="panel patient-panel">
+
+        <div class="section-heading">
+
+            <div>
+
+                <div class="panel-kicker">
+                    STEP 01
+                </div>
+
+                <h2>
+                    Patient Information
+                </h2>
+
+                <p>
+                    Enter the basic details used to personalize this assessment.
+                </p>
+
+            </div>
+
+            <div class="section-badge">
+                Required for assessment
+            </div>
+
+        </div>
+
+
+        <div class="patient-grid">
+
+
+            <div class="field field-wide">
+
+                <label for="patientName">
+                    Patient name <span>*</span>
+                </label>
+
+                <input
+                    id="patientName"
+                    type="text"
+                    placeholder="Enter patient name"
+                    autocomplete="name"
+                    maxlength="80"
+                >
+
+                <small class="field-error">
+                    Please enter a valid patient name.
+                </small>
+
+            </div>
+
+
+            <div class="field">
+
+                <label for="patientAge">
+                    Age <span>*</span>
+                </label>
+
+                <input
+                    id="patientAge"
+                    type="number"
+                    min="0"
+                    max="120"
+                    placeholder="e.g. 21"
+                >
+
+                <small class="field-error">
+                    Age must be between 0 and 120.
+                </small>
+
+            </div>
+
+
+            <div class="field">
+
+                <label for="patientGender">
+                    Gender
+                </label>
+
+                <select id="patientGender">
+
+                    <option value="">
+                        Select gender
+                    </option>
+
+                    <option>Male</option>
+                    <option>Female</option>
+                    <option>Other</option>
+                    <option>Prefer not to say</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="field">
+
+                <label for="bloodGroup">
+                    Blood group
+                </label>
+
+                <select id="bloodGroup">
+
+                    <option value="">
+                        Select blood group
+                    </option>
+
+                    <option>A+</option>
+                    <option>A-</option>
+                    <option>B+</option>
+                    <option>B-</option>
+                    <option>AB+</option>
+                    <option>AB-</option>
+                    <option>O+</option>
+                    <option>O-</option>
+                    <option>Unknown</option>
+
+                </select>
+
+            </div>
+
+
+            <div class="field">
+
+                <label for="height">
+                    Height (cm)
+                </label>
+
+                <input
+                    id="height"
+                    type="number"
+                    min="30"
+                    max="250"
+                    placeholder="e.g. 170"
+                >
+
+                <small class="field-error">
+                    Height must be between 30 and 250 cm.
+                </small>
+
+            </div>
+
+
+            <div class="field">
+
+                <label for="weight">
+                    Weight (kg)
+                </label>
+
+                <input
+                    id="weight"
+                    type="number"
+                    min="1"
+                    max="300"
+                    placeholder="e.g. 65"
+                >
+
+                <small class="field-error">
+                    Weight must be between 1 and 300 kg.
+                </small>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="age-note" id="ageNote">
+
+            <span>👤</span>
+
+            <div>
+
+                <strong>
+                    Age group:
+                </strong>
+
+                <span id="ageGroupText">
+                    Enter the patient's age to select a symptom panel.
+                </span>
+
+            </div>
+
+        </div>
+
+
+    </section>
+
+
+    <!-- SYMPTOMS -->
+
+    <section class="dashboard">
+
+        <div class="panel symptom-panel">
+
+
+            <div class="section-heading symptom-heading">
+
+                <div>
+
+                    <div class="panel-kicker">
+                        STEP 02
+                    </div>
+
+                    <h2>
+                        Select Symptoms
+                    </h2>
+
+                    <p>
+                        Use the age-specific shortcuts below or open the complete symptom list.
+                    </p>
+
+                </div>
+
+
+                <button
+                    id="clearBtn"
+                    class="ghost-btn"
+                    type="button"
+                >
+                    Clear selection
+                </button>
+
+            </div>
+
+
+            <!-- B11 ASSESSMENT PROGRESS -->
+
+            <div class="assessment-progress">
+
+                <div class="progress-top">
+
+                    <span
+                        class="progress-label"
+                        id="assessmentProgressLabel"
+                    >
+                        Step 1 of 3 · Patient information
+                    </span>
+
+                    <span
+                        class="progress-step"
+                        id="assessmentProgressPercent"
+                    >
+                        33%
+                    </span>
+
+                </div>
+
+                <div class="assessment-progress-track">
+
+                    <div
+                        class="assessment-progress-fill"
+                        id="assessmentProgressFill"
+                    ></div>
+
+                </div>
+
+            </div>
+
+
+            <!-- AGE SELECTOR -->
+
+            <div class="age-selector">
+
+
+                <button
+                    class="age-card active"
+                    type="button"
+                    data-age-group="child"
+                >
+
+                    <span class="age-icon">
+                        👶
+                    </span>
+
+                    <span>
+
+                        <b>
+                            Child / Baby
+                        </b>
+
+                        <small>
+                            0–12 years
+                        </small>
+
+                    </span>
+
+                </button>
+
+
+                <button
+                    class="age-card"
+                    type="button"
+                    data-age-group="adult"
+                >
+
+                    <span class="age-icon">
+                        🧑
+                    </span>
+
+                    <span>
+
+                        <b>
+                            Adult
+                        </b>
+
+                        <small>
+                            13–59 years
+                        </small>
+
+                    </span>
+
+                </button>
+
+
+                <button
+                    class="age-card"
+                    type="button"
+                    data-age-group="elderly"
+                >
+
+                    <span class="age-icon">
+                        👴
+                    </span>
+
+                    <span>
+
+                        <b>
+                            Elderly
+                        </b>
+
+                        <small>
+                            60+ years
+                        </small>
+
+                    </span>
+
+                </button>
+
+
+            </div>
+
+
+            <div class="shortcut-head">
+
+                <div>
+
+                    <strong id="shortcutTitle">
+                        Common child / baby symptoms
+                    </strong>
+
+                    <small>
+                        Shortcuts only — the complete model symptom list remains available below.
+                    </small>
+
+                </div>
+
+
+                <button
+                    id="viewAllBtn"
+                    class="secondary-btn"
+                    type="button"
+                >
+                    View all 230 symptoms →
+                </button>
+
+            </div>
+
+
+            <div
+                class="shortcut-grid"
+                id="shortcutGrid"
+            ></div>
+
+
+            <div class="search-box">
+
+                <span>⌕</span>
+
+                <input
+                    id="search"
+                    type="text"
+                    placeholder="Search the complete symptom list..."
+                >
+
+            </div>
+
+
+            <!-- B11 SELECTED SYMPTOMS -->
+
+            <div class="selected-symptoms-box">
+
+                <div class="selected-symptoms-header">
+
+                    <span class="selected-symptoms-title">
+
+                        Selected Symptoms
+
+                        <span class="selection-counter">
+
+                            <strong id="count">
+                                0
+                            </strong>
+
+                            selected
+
+                        </span>
+
+                    </span>
+
+
+                    <button
+                        id="clearSelectedBtn"
+                        class="selected-symptoms-clear"
+                        type="button"
+                    >
+                        Clear selected
+                    </button>
+
+                </div>
+
+
+                <div
+                    id="selectedChipContainer"
+                    class="selected-chip-container"
+                >
+
+                    <p class="no-selected-symptoms">
+                        No symptoms selected yet.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="selected-row">
+
+                <span class="selection-help">
+                    Select only symptoms currently experienced.
+                </span>
+
+                <button
+                    id="predictBtn"
+                    class="predict-btn"
+                    type="button"
+                >
+                    Analyze Symptoms
+                    <span>→</span>
+                </button>
+
+            </div>            </div>
+
+
+        </div>
+
+
+        <aside class="panel info-panel">
+
+
+            <div class="panel-kicker">
+                ASSESSMENT GUIDE
+            </div>
+
+            <h2>
+                Keep it simple
+            </h2>
+
+
+            <div class="guide-item">
+
+                <div class="guide-number">
+                    1
+                </div>
+
+                <div>
+
+                    <strong>
+                        Patient details
+                    </strong>
+
+                    <p>
+                        Add basic information so the assessment is organized around the patient.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="guide-item">
+
+                <div class="guide-number">
+                    2
+                </div>
+
+                <div>
+
+                    <strong>
+                        Choose symptoms
+                    </strong>
+
+                    <p>
+                        Pick only symptoms that are actually being experienced.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="guide-item">
+
+                <div class="guide-number">
+                    3
+                </div>
+
+                <div>
+
+                    <strong>
+                        Review the result
+                    </strong>
+
+                    <p>
+                        The model returns one best-matching disease category with supporting information.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="mini-warning">
+
+                ⚕ <b>Important:</b>
+
+                Age-specific panels are only convenient symptom shortcuts.
+
+                The underlying model uses its trained symptom features and is not clinically validated.
+
+            </div>
+
+
+        </aside>
+
+
+    </section>
+
+
+    <!-- ALL SYMPTOMS MODAL -->
+
+    <div
+        id="symptomModal"
+        class="modal-overlay"
+        aria-hidden="true"
+    >
+
+        <div
+            class="modal-box symptom-modal-box"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="symptomModalTitle"
+        >
+
+            <div class="modal-head">
+
+                <div>
+
+                    <div class="panel-kicker">
+                        COMPLETE SYMPTOM LIBRARY
+                    </div>
+
+                    <h2 id="symptomModalTitle">
+                        All symptoms
+                    </h2>
+
+                    <p>
+                        Select symptoms from the complete list used by the model.
+                    </p>
+
+                </div>
+
+
+                <button
+                    id="closeSymptomModal"
+                    class="modal-close"
+                    type="button"
+                    aria-label="Close"
+                >
+                    ×
+                </button>
+
+            </div>
+
+
+            <div class="modal-search">
+
+                <span>⌕</span>
+
+                <input
+                    id="modalSearch"
+                    type="text"
+                    placeholder="Search symptoms..."
+                >
+
+            </div>
+
+
+            <div class="modal-count">
+
+                <span id="modalVisibleCount">
+                    0
+                </span>
+
+                symptoms shown
+
+            </div>
+
+
+            <div
+                class="all-symptom-grid"
+                id="allSymptomGrid"
+            >
+
+                {% for symptom in symptoms %}
+
+                <label
+                    class="symptom-card"
+                    data-label="{{ symptom|lower }}"
+                >
+
+                    <input
+                        type="checkbox"
+                        value="{{ symptom }}"
+                    >
+
+                    <span class="checkmark">
+                        ✓
+                    </span>
+
+                    <span>
+                        {{ symptom.replace('_', ' ').title() }}
+                    </span>
+
+                </label>
+
+                {% endfor %}
+
+            </div>
+
+
+            <div class="modal-footer">
+
+                <span>
+
+                    <b id="modalSelectedCount">
+                        0
+                    </b>
+
+                    selected
+
+                </span>
+
+
+                <button
+                    id="doneSymptomsBtn"
+                    class="predict-btn small-btn"
+                    type="button"
+                >
+                    Done
+                    <span>✓</span>
+                </button>
+
+            </div>
+
+
+        </div>
+
+    </div>
+
+
+    <!-- MODEL PERFORMANCE -->
+
+    <section
+        class="panel performance-panel"
+        id="modelPerformance"
+    >
+
+        <div class="section-heading performance-heading">
+
+            <div>
+
+                <div class="panel-kicker">
+                    MODEL PERFORMANCE
+                </div>
+
+                <h2>
+                    How the model performed
+                </h2>
+
+                <p>
+                    Evaluation results from the held-out test portion of the academic dataset.
+                </p>
+
+            </div>
+
+            <div class="performance-badge">
+                Logistic Regression · Selected model
+            </div>
+
+        </div>
+
+
+        <div class="performance-grid">
+
+            <div class="metric-card">
+
+                <span class="metric-icon">
+                    🎯
+                </span>
+
+                <div
+                    class="metric-value"
+                    data-value="89.85"
+                >
+                    0%
+                </div>
+
+                <div class="metric-label">
+                    Accuracy
+                </div>
+
+            </div>
+
+
+            <div class="metric-card">
+
+                <span class="metric-icon">
+                    ✓
+                </span>
+
+                <div
+                    class="metric-value"
+                    data-value="90.22"
+                >
+                    0%
+                </div>
+
+                <div class="metric-label">
+                    Weighted precision
+                </div>
+
+            </div>
+
+
+            <div class="metric-card">
+
+                <span class="metric-icon">
+                    ↗
+                </span>
+
+                <div
+                    class="metric-value"
+                    data-value="89.85"
+                >
+                    0%
+                </div>
+
+                <div class="metric-label">
+                    Weighted recall
+                </div>
+
+            </div>
+
+
+            <div class="metric-card">
+
+                <span class="metric-icon">
+                    F1
+                </span>
+
+                <div
+                    class="metric-value"
+                    data-value="89.91"
+                >
+                    0%
+                </div>
+
+                <div class="metric-label">
+                    Weighted F1-score
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="model-note">
+
+            <span>ⓘ</span>
+
+            <p>
+
+                <strong>Academic evaluation:</strong>
+
+                These values describe performance on this project's test dataset.
+
+                They are not clinical accuracy measurements and should not be interpreted as medical validation.
+
+            </p>
+
+        </div>
+
+    </section>
+
+
+    <!-- RESULT -->
+
+    <section
+        id="result"
+        class="result-panel hidden"
+    >
+
+        <div class="result-top">
+
+            <div>
+
+                <div class="panel-kicker">
+                    STEP 03 · AI RESULT
+                </div>
+
+                <h2 id="diseaseName">
+                    AI Predicted Condition
+                </h2>
+
+                <p id="resultSummary">
+                    Prediction generated from selected symptoms.
+                </p>
+
+            </div>
+
+
+            <div class="confidence">
+
+                <div
+                    class="confidence-number"
+                    id="confidence"
+                >
+                    0%
+                </div>
+
+                <div>
+                    model confidence
+                </div>
+
+
+                <div
+                    id="confidenceStatus"
+                    class="confidence-status moderate"
+                >
+                    Awaiting result
+                </div>
+
+
+                <div
+                    id="confidenceNote"
+                    class="confidence-note"
+                >
+                    Confidence reflects the model's probability estimate for this prediction.
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <div class="result-grid">
+
+
+            <div class="result-card specialist-card">
+
+                <div class="result-icon">
+                    ♙
+                </div>
+
+                <div>
+
+                    <small>
+                        RECOMMENDED SPECIALIST
+                    </small>
+
+                    <h3 id="specialist">
+                        General Physician
+                    </h3>
+
+                </div>
+
+            </div>
+
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    ℹ
+                </div>
+
+                <div>
+
+                    <small>
+                        DISEASE DESCRIPTION
+                    </small>
+
+                    <p id="description">
+                        Information will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    ▣
+                </div>
+
+                <div>
+
+                    <small>
+                        MEDICATION REFERENCE
+                    </small>
+
+                    <div id="medications">
+                        <p>
+                            Information will appear here.
+                        </p>
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    ⚠
+                </div>
+
+                <div>
+
+                    <small>
+                        PRECAUTIONS
+                    </small>
+
+                    <ul id="precautions"></ul>
+
+                </div>
+
+            </div>
+
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    ◉
+                </div>
+
+                <div>
+
+                    <small>
+                        DIET RECOMMENDATION
+                    </small>
+
+                    <div id="diet">
+
+                        <p>
+                            Information will appear here.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <div class="result-card">
+
+                <div class="result-icon">
+                    ♥
+                </div>
+
+                <div>
+
+                    <small>
+                        LIFESTYLE / WORKOUT
+                    </small>
+
+                    <div id="workout">
+
+                        <p>
+                            Information will appear here.
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+        </div>
+
+
+        <div class="disclaimer">
+
+            ⚠ <b>Important:</b>
+
+            This is an academic machine-learning project and does not provide a medical diagnosis.
+
+            Medication information is shown only as educational reference information.
+
+            Always consult a qualified healthcare professional before taking medication or making medical decisions.
+
+        </div>
+
+
+        <div class="result-actions">
+
+            <button
+                id="newPredictionBtn"
+                class="predict-btn new-prediction-btn"
+                type="button"
+            >
+                ← Start New Prediction
+            </button>
+
+        </div>
+
+
+    </section>
+
+
+</main>
+
+
+<footer>
+
+    MEDIPREDICT AI · AIML LAB PROJECT · Built for educational demonstration
+
+</footer>
+
+
+<!-- A2 ANALYZING OVERLAY -->
+
+<div
+    id="analyzingOverlay"
+    class="analyzing-overlay"
+    aria-hidden="true"
+>
+
+    <div
+        class="analyzing-box"
+        role="status"
+        aria-live="polite"
+    >
+
+        <div class="analyzing-spinner"></div>
+
+        <h2>
+            Analyzing symptoms...
+        </h2>
+
+        <p>
+            The trained machine-learning model is processing the selected symptoms.
+        </p>
+
+
+        <div class="analysis-steps">
+
+            <div
+                class="analysis-step active"
+                id="analysisStep1"
+            >
+
+                <span>
+                    1
+                </span>
+
+                Checking selected symptoms
+
+            </div>
+
+
+            <div
+                class="analysis-step"
+                id="analysisStep2"
+            >
+
+                <span>
+                    2
+                </span>
+
+                Comparing learned patterns
+
+            </div>
+
+
+            <div
+                class="analysis-step"
+                id="analysisStep3"
+            >
+
+                <span>
+                    3
+                </span>
+
+                Generating best-matching prediction
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- CUSTOM NOTIFICATION MODAL -->
+
+<div
+    id="appModal"
+    class="modal-overlay"
+    aria-hidden="true"
+>
+
+    <div
+        class="modal-box app-modal-box"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="appModalTitle"
+    >
+
+        <button
+            id="appModalClose"
+            class="modal-close"
+            type="button"
+            aria-label="Close"
+        >
+            ×
+        </button>
+
+
+        <div
+            id="appModalIcon"
+            class="app-modal-icon"
+        >
+            !
+        </div>
+
+
+        <h2 id="appModalTitle">
+            Notice
+        </h2>
+
+
+        <p id="appModalMessage"></p>
+
+
+        <button
+            id="appModalAction"
+            class="predict-btn modal-action"
+            type="button"
+        >
+            Got it
+        </button>
+
+    </div>
+
+</div>
+
+
+<script>
+
+/* =========================================================
+   PHASE A1 — PATIENT DETAILS + AGE-SPECIFIC SHORTCUTS
+   ========================================================= */
+
+const allChecks = [
+    ...document.querySelectorAll('#allSymptomGrid input')
+];
+
+const count =
+    document.getElementById('count');
+
+const result =
+    document.getElementById('result');
+
+const predictBtn =
+    document.getElementById('predictBtn');
+
+const newPredictionBtn =
+    document.getElementById('newPredictionBtn');
+
+const analyzingOverlay =
+    document.getElementById('analyzingOverlay');
+
+const confidenceElement =
+    document.getElementById('confidence');
+
+const confidenceStatusElement =
+    document.getElementById('confidenceStatus');
+
+const confidenceNoteElement =
+    document.getElementById('confidenceNote');
+
+const shortcutGrid =
+    document.getElementById('shortcutGrid');
+
+const ageCards = [
+    ...document.querySelectorAll('.age-card')
+];
+
+
+const ageGroups = {
+
+    child: {
+
+        title: 'Common child / baby symptoms',
+
+        keywords: [
+            'fever',
+            'cough',
+            'vomit',
+            'diarrhea',
+            'rash',
+            'cold',
+            'runny',
+            'sore_throat',
+            'headache',
+            'stomach',
+            'abdominal',
+            'breath'
+        ]
+
+    },
+
+
+    adult: {
+
+        title: 'Common adult symptoms',
+
+        keywords: [
+            'headache',
+            'fever',
+            'cough',
+            'fatigue',
+            'chest',
+            'pain',
+            'nausea',
+            'vomit',
+            'breath',
+            'dizziness',
+            'joint',
+            'stomach',
+            'abdominal'
+        ]
+
+    },
+
+
+    elderly: {
+
+        title: 'Common elderly symptoms',
+
+        keywords: [
+            'fatigue',
+            'dizziness',
+            'joint',
+            'pain',
+            'breath',
+            'chest',
+            'swelling',
+            'weakness',
+            'confusion',
+            'headache',
+            'urinary',
+            'nausea'
+        ]
+
+    }
+
+};
+
+
+let currentAgeGroup = 'child';
+
+
+/* =========================================================
+   B11 — IMPROVED ASSESSMENT EXPERIENCE
+   ========================================================= */
+
+const selectedChipContainer =
+    document.getElementById('selectedChipContainer');
+
+const clearSelectedBtn =
+    document.getElementById('clearSelectedBtn');
+
+const assessmentProgressFill =
+    document.getElementById('assessmentProgressFill');
+
+const assessmentProgressLabel =
+    document.getElementById('assessmentProgressLabel');
+
+const assessmentProgressPercent =
+    document.getElementById('assessmentProgressPercent');
+
+
+function prettySymptom(value) {
+
+    return String(value)
+        .replaceAll('_', ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .replace(/\b\w/g, letter => letter.toUpperCase());
+
+}
+
+
+function renderSelectedSymptoms() {
+
+    if (!selectedChipContainer) {
+        return;
+    }
+
+
+    const selectedInputs =
+        allChecks.filter(
+            checkbox => checkbox.checked
+        );
+
+
+    selectedChipContainer.innerHTML = '';
+
+
+    if (selectedInputs.length === 0) {
+
+        const emptyMessage =
+            document.createElement('p');
+
+        emptyMessage.className =
+            'no-selected-symptoms';
+
+        emptyMessage.textContent =
+            'No symptoms selected yet.';
+
+        selectedChipContainer.appendChild(
+            emptyMessage
+        );
+
+        return;
+    }
+
+
+    selectedInputs.forEach(input => {
+
+        const chip =
+            document.createElement('span');
+
+        chip.className =
+            'selected-chip';
+
+
+        const label =
+            document.createElement('span');
+
+        label.textContent =
+            prettySymptom(input.value);
+
+
+        const removeButton =
+            document.createElement('button');
+
+        removeButton.type =
+            'button';
+
+        removeButton.className =
+            'selected-chip-remove';
+
+        removeButton.setAttribute(
+            'aria-label',
+            'Remove ' + prettySymptom(input.value)
+        );
+
+        removeButton.textContent =
+            '×';
+
+
+        removeButton.addEventListener(
+            'click',
+            function () {
+
+                input.checked = false;
+
+                updateCount();
+
+                syncShortcutStates();
+
+                renderSelectedSymptoms();
+
+            }
+        );
+
+
+        chip.appendChild(label);
+
+        chip.appendChild(removeButton);
+
+        selectedChipContainer.appendChild(chip);
+
+    });
+
+}
+
+
+function clearSelectedSymptoms() {
+
+    allChecks.forEach(checkbox => {
+
+        checkbox.checked = false;
+
+    });
+
+
+    updateCount();
+
+    syncShortcutStates();
+
+    renderSelectedSymptoms();
+
+}
+
+
+if (clearSelectedBtn) {
+
+    clearSelectedBtn.addEventListener(
+        'click',
+        clearSelectedSymptoms
+    );
+
+}
+
+
+function updateAssessmentProgress() {
+
+    const patientName =
+        document
+            .getElementById('patientName')
+            .value
+            .trim();
+
+
+    const patientAge =
+        document
+            .getElementById('patientAge')
+            .value
+            .trim();
+
+
+    const selectedCount =
+        allChecks.filter(
+            checkbox => checkbox.checked
+        ).length;
+
+
+    let progress = 33;
+
+    let label =
+        'Step 1 of 3 · Patient information';
+
+
+    if (
+        patientName &&
+        patientAge === ''
+    ) {
+
+        progress = 45;
+
+        label =
+            'Step 1 of 3 · Complete patient information';
+
+    }
+
+
+    if (
+        patientName &&
+        patientAge !== ''
+    ) {
+
+        progress = 55;
+
+        label =
+            'Step 2 of 3 · Select symptoms';
+
+    }
+
+
+    if (
+        patientName &&
+        patientAge !== '' &&
+        selectedCount > 0
+    ) {
+
+        progress = 72;
+
+        label =
+            'Step 2 of 3 · Symptoms selected';
+
+    }
+
+
+    if (
+        result &&
+        !result.classList.contains('hidden')
+    ) {
+
+        progress = 100;
+
+        label =
+            'Step 3 of 3 · Assessment complete';
+
+    }
+
+
+    if (assessmentProgressFill) {
+
+        assessmentProgressFill.style.width =
+            progress + '%';
+
+    }
+
+
+    if (assessmentProgressLabel) {
+
+        assessmentProgressLabel.textContent =
+            label;
+
+    }
+
+
+    if (assessmentProgressPercent) {
+
+        assessmentProgressPercent.textContent =
+            progress + '%';
+
+    }
+
+}
+
+
+function updateCount() {
+
+    const selectedCount =
+        allChecks.filter(
+            checkbox => checkbox.checked
+        ).length;
+
+
+    count.textContent =
+        selectedCount;
+
+
+    const modalSelectedCount =
+        document.getElementById(
+            'modalSelectedCount'
+        );
+
+
+    if (modalSelectedCount) {
+
+        modalSelectedCount.textContent =
+            selectedCount;
+
+    }
+
+
+    renderSelectedSymptoms();
+
+    updateAssessmentProgress();
+
+
+    if (predictBtn) {
+
+        predictBtn.classList.toggle(
+            'ready',
+            selectedCount > 0
+        );
+
+    }
+
+}
+/* =========================================================
+   SYMPTOM SHORTCUT HELPERS
+   ========================================================= */
+
+function findSymptomsForGroup(groupName) {
+
+    const group =
+        ageGroups[groupName];
+
+    if (!group) {
+        return [];
+    }
+
+    const matches = [];
+
+    group.keywords.forEach(keyword => {
+
+        const keywordLower =
+            keyword.toLowerCase();
+
+        allChecks.forEach(input => {
+
+            const value =
+                String(input.value).toLowerCase();
+
+            if (
+                value.includes(keywordLower) &&
+                !matches.includes(input)
+            ) {
+                matches.push(input);
+            }
+
+        });
+
+    });
+
+    return matches.slice(0, 12);
+}
+
+
+function renderShortcuts(groupName) {
+
+    currentAgeGroup =
+        groupName;
+
+    const group =
+        ageGroups[groupName];
+
+    if (!group || !shortcutGrid) {
+        return;
+    }
+
+
+    const shortcutTitle =
+        document.getElementById(
+            'shortcutTitle'
+        );
+
+
+    if (shortcutTitle) {
+
+        shortcutTitle.textContent =
+            group.title;
+
+    }
+
+
+    shortcutGrid.innerHTML = '';
+
+
+    const matchingInputs =
+        findSymptomsForGroup(groupName);
+
+
+    matchingInputs.forEach(input => {
+
+        const button =
+            document.createElement('button');
+
+        button.type =
+            'button';
+
+        button.className =
+            'shortcut-btn';
+
+        button.dataset.symptom =
+            input.value;
+
+
+        const icon =
+            document.createElement('span');
+
+        icon.className =
+            'shortcut-icon';
+
+        icon.textContent =
+            '＋';
+
+
+        const label =
+            document.createElement('span');
+
+        label.textContent =
+            prettySymptom(input.value);
+
+
+        button.appendChild(icon);
+
+        button.appendChild(label);
+
+
+        button.addEventListener(
+            'click',
+            function () {
+
+                input.checked =
+                    !input.checked;
+
+                button.classList.toggle(
+                    'selected',
+                    input.checked
+                );
+
+                updateCount();
+
+                syncShortcutStates();
+
+                renderSelectedSymptoms();
+
+                updateAssessmentProgress();
+
+            }
+        );
+
+
+        shortcutGrid.appendChild(button);
+
+    });
+
+
+    syncShortcutStates();
+
+}
+
+
+function syncShortcutStates() {
+
+    if (!shortcutGrid) {
+        return;
+    }
+
+
+    const shortcutButtons =
+        shortcutGrid.querySelectorAll(
+            '[data-symptom]'
+        );
+
+
+    shortcutButtons.forEach(button => {
+
+        const symptom =
+            button.dataset.symptom;
+
+
+        const input =
+            allChecks.find(
+                checkbox =>
+                    checkbox.value === symptom
+            );
+
+
+        if (input) {
+
+            button.classList.toggle(
+                'selected',
+                input.checked
+            );
+
+        }
+
+    });
+
+}
+
+
+/* =========================================================
+   CHECKBOX CHANGE EVENTS
+   ========================================================= */
+
+allChecks.forEach(input => {
+
+    input.addEventListener(
+        'change',
+        () => {
+
+            updateCount();
+
+            syncShortcutStates();
+
+            renderSelectedSymptoms();
+
+            updateAssessmentProgress();
+
+        }
+    );
+
+});
+
+
+/* =========================================================
+   AGE GROUP SELECTION
+   ========================================================= */
+
+ageCards.forEach(card => {
+
+    card.addEventListener(
+        'click',
+        function () {
+
+            ageCards.forEach(item => {
+
+                item.classList.remove(
+                    'active'
+                );
+
+            });
+
+
+            card.classList.add(
+                'active'
+            );
+
+
+            const groupName =
+                card.dataset.ageGroup;
+
+
+            renderShortcuts(
+                groupName
+            );
+
+
+            updateAssessmentProgress();
+
+        }
+    );
+
+});
+
+
+/* =========================================================
+   AGE INPUT
+   ========================================================= */
+
+const patientAge =
+    document.getElementById(
+        'patientAge'
+    );
+
+
+const ageGroupText =
+    document.getElementById(
+        'ageGroupText'
+    );
+
+
+if (patientAge) {
+
+    patientAge.addEventListener(
+        'input',
+        function () {
+
+            const age =
+                Number(patientAge.value);
+
+
+            if (
+                patientAge.value === ''
+            ) {
+
+                if (ageGroupText) {
+
+                    ageGroupText.textContent =
+                        "Enter the patient's age to select a symptom panel.";
+
+                }
+
+                updateAssessmentProgress();
+
+                return;
+
+            }
+
+
+            let groupName =
+                'adult';
+
+
+            if (age <= 12) {
+
+                groupName =
+                    'child';
+
+            } else if (age >= 60) {
+
+                groupName =
+                    'elderly';
+
+            }
+
+
+            const matchingCard =
+                ageCards.find(
+                    card =>
+                        card.dataset.ageGroup ===
+                        groupName
+                );
+
+
+            if (matchingCard) {
+
+                ageCards.forEach(card => {
+
+                    card.classList.remove(
+                        'active'
+                    );
+
+                });
+
+                matchingCard.classList.add(
+                    'active'
+                );
+
+            }
+
+
+            renderShortcuts(
+                groupName
+            );
+
+
+            if (ageGroupText) {
+
+                if (groupName === 'child') {
+
+                    ageGroupText.textContent =
+                        'Child / Baby · 0–12 years';
+
+                } else if (groupName === 'adult') {
+
+                    ageGroupText.textContent =
+                        'Adult · 13–59 years';
+
+                } else {
+
+                    ageGroupText.textContent =
+                        'Elderly · 60+ years';
+
+                }
+
+            }
+
+
+            updateAssessmentProgress();
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   B11 — PATIENT FIELD VALIDATION
+   ========================================================= */
+
+function setFieldState(
+    fieldId,
+    valid,
+    message = ''
+) {
+
+    const input =
+        document.getElementById(
+            fieldId
+        );
+
+
+    if (!input) {
+        return;
+    }
+
+
+    const field =
+        input.closest('.field');
+
+
+    if (!field) {
+        return;
+    }
+
+
+    field.classList.toggle(
+        'valid',
+        valid
+    );
+
+
+    field.classList.toggle(
+        'invalid',
+        !valid
+    );
+
+
+    const error =
+        field.querySelector(
+            '.field-error'
+        );
+
+
+    if (
+        error &&
+        message
+    ) {
+
+        error.textContent =
+            message;
+
+    }
+
+}
+
+
+function validatePatientDetails() {
+
+    const name =
+        document
+            .getElementById('patientName')
+            .value
+            .trim();
+
+
+    const ageValue =
+        document
+            .getElementById('patientAge')
+            .value
+            .trim();
+
+
+    const heightValue =
+        document
+            .getElementById('height')
+            .value
+            .trim();
+
+
+    const weightValue =
+        document
+            .getElementById('weight')
+            .value
+            .trim();
+
+
+    let valid =
+        true;
+
+
+    /* -------------------------
+       NAME
+       ------------------------- */
+
+    const validName =
+        /^[A-Za-zÀ-ÿ][A-Za-zÀ-ÿ .'-]{1,79}$/
+            .test(name);
+
+
+    setFieldState(
+        'patientName',
+        validName,
+        'Please enter a valid patient name.'
+    );
+
+
+    if (!validName) {
+
+        valid = false;
+
+    }
+
+
+    /* -------------------------
+       AGE
+       ------------------------- */
+
+    const age =
+        Number(ageValue);
+
+
+    const validAge =
+        ageValue !== '' &&
+        Number.isInteger(age) &&
+        age >= 0 &&
+        age <= 120;
+
+
+    setFieldState(
+        'patientAge',
+        validAge,
+        'Age must be between 0 and 120.'
+    );
+
+
+    if (!validAge) {
+
+        valid = false;
+
+    }
+
+
+    /* -------------------------
+       HEIGHT
+       ------------------------- */
+
+    if (heightValue !== '') {
+
+        const height =
+            Number(heightValue);
+
+
+        const validHeight =
+            height >= 30 &&
+            height <= 250;
+
+
+        setFieldState(
+            'height',
+            validHeight,
+            'Height must be between 30 and 250 cm.'
+        );
+
+
+        if (!validHeight) {
+
+            valid = false;
+
+        }
+
+    } else {
+
+        const heightField =
+            document
+                .getElementById('height')
+                .closest('.field');
+
+
+        if (heightField) {
+
+            heightField.classList.remove(
+                'valid',
+                'invalid'
+            );
+
+        }
+
+    }
+
+
+    /* -------------------------
+       WEIGHT
+       ------------------------- */
+
+    if (weightValue !== '') {
+
+        const weight =
+            Number(weightValue);
+
+
+        const validWeight =
+            weight >= 1 &&
+            weight <= 300;
+
+
+        setFieldState(
+            'weight',
+            validWeight,
+            'Weight must be between 1 and 300 kg.'
+        );
+
+
+        if (!validWeight) {
+
+            valid = false;
+
+        }
+
+    } else {
+
+        const weightField =
+            document
+                .getElementById('weight')
+                .closest('.field');
+
+
+        if (weightField) {
+
+            weightField.classList.remove(
+                'valid',
+                'invalid'
+            );
+
+        }
+
+    }
+
+
+    updateAssessmentProgress();
+
+
+    return valid;
+
+}
+
+
+[
+    'patientName',
+    'patientAge',
+    'height',
+    'weight'
+].forEach(id => {
+
+    const input =
+        document.getElementById(id);
+
+
+    if (input) {
+
+        input.addEventListener(
+            'input',
+            function () {
+
+                validatePatientDetails();
+
+            }
+        );
+
+    }
+
+});
+
+
+/* =========================================================
+   SYMPTOM MODAL
+   ========================================================= */
+
+const symptomModal =
+    document.getElementById(
+        'symptomModal'
+    );
+
+
+const viewAllBtn =
+    document.getElementById(
+        'viewAllBtn'
+    );
+
+
+const closeSymptomModal =
+    document.getElementById(
+        'closeSymptomModal'
+    );
+
+
+const doneSymptomsBtn =
+    document.getElementById(
+        'doneSymptomsBtn'
+    );
+
+
+const modalSearch =
+    document.getElementById(
+        'modalSearch'
+    );
+
+
+const modalVisibleCount =
+    document.getElementById(
+        'modalVisibleCount'
+    );
+
+
+const allSymptomCards = [
+    ...document.querySelectorAll(
+        '#allSymptomGrid .symptom-card'
+    )
+];
+
+
+function openSymptomModal() {
+
+    if (!symptomModal) {
+        return;
+    }
+
+
+    symptomModal.classList.add(
+        'show'
+    );
+
+
+    symptomModal.setAttribute(
+        'aria-hidden',
+        'false'
+    );
+
+
+    document.body.classList.add(
+        'modal-open'
+    );
+
+
+    if (modalSearch) {
+
+        modalSearch.value = '';
+
+        filterModalSymptoms();
+
+    }
+
+}
+
+
+function closeSymptomModalFn() {
+
+    if (!symptomModal) {
+        return;
+    }
+
+
+    symptomModal.classList.remove(
+        'show'
+    );
+
+
+    symptomModal.setAttribute(
+        'aria-hidden',
+        'true'
+    );
+
+
+    document.body.classList.remove(
+        'modal-open'
+    );
+
+}
+
+
+if (viewAllBtn) {
+
+    viewAllBtn.addEventListener(
+        'click',
+        openSymptomModal
+    );
+
+}
+
+
+if (closeSymptomModal) {
+
+    closeSymptomModal.addEventListener(
+        'click',
+        closeSymptomModalFn
+    );
+
+}
+
+
+if (doneSymptomsBtn) {
+
+    doneSymptomsBtn.addEventListener(
+        'click',
+        closeSymptomModalFn
+    );
+
+}
+
+
+if (symptomModal) {
+
+    symptomModal.addEventListener(
+        'click',
+        function (event) {
+
+            if (
+                event.target ===
+                symptomModal
+            ) {
+
+                closeSymptomModalFn();
+
+            }
+
+        }
+    );
+
+}
+
+
+document.addEventListener(
+    'keydown',
+    function (event) {
+
+        if (
+            event.key === 'Escape'
+        ) {
+
+            closeSymptomModalFn();
+
+            closeAppModal();
+
+        }
+
+    }
+);
+
+
+function filterModalSymptoms() {
+
+    if (!modalSearch) {
+        return;
+    }
+
+
+    const query =
+        modalSearch.value
+            .trim()
+            .toLowerCase();
+
+
+    let visibleCount =
+        0;
+
+
+    allSymptomCards.forEach(card => {
+
+        const label =
+            card.dataset.label || '';
+
+
+        const visible =
+            label.includes(query);
+
+
+        card.style.display =
+            visible ? '' : 'none';
+
+
+        if (visible) {
+
+            visibleCount++;
+
+        }
+
+    });
+
+
+    if (modalVisibleCount) {
+
+        modalVisibleCount.textContent =
+            visibleCount;
+
+    }
+
+}
+
+
+if (modalSearch) {
+
+    modalSearch.addEventListener(
+        'input',
+        filterModalSymptoms
+    );
+
+}
+
+
+/* =========================================================
+   CLEAR ALL SYMPTOMS
+   ========================================================= */
+
+const clearBtn =
+    document.getElementById(
+        'clearBtn'
+    );
+
+
+if (clearBtn) {
+
+    clearBtn.addEventListener(
+        'click',
+        function () {
+
+            clearSelectedSymptoms();
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   MAIN SYMPTOM SEARCH
+   ========================================================= */
+
+const searchInput =
+    document.getElementById(
+        'search'
+    );
+
+
+if (searchInput) {
+
+    searchInput.addEventListener(
+        'input',
+        function () {
+
+            const query =
+                searchInput.value
+                    .trim()
+                    .toLowerCase();
+
+
+            allSymptomCards.forEach(
+                card => {
+
+                    const label =
+                        card.dataset.label || '';
+
+
+                    card.style.display =
+                        label.includes(query)
+                            ? ''
+                            : 'none';
+
+                }
+            );
+
+
+            const visibleCards =
+                allSymptomCards.filter(
+                    card =>
+                        card.style.display !== 'none'
+                );
+
+
+            let emptyMessage =
+                document.getElementById(
+                    'symptomSearchEmpty'
+                );
+
+
+            if (
+                query &&
+                visibleCards.length === 0
+            ) {
+
+                if (!emptyMessage) {
+
+                    emptyMessage =
+                        document.createElement(
+                            'div'
+                        );
+
+                    emptyMessage.id =
+                        'symptomSearchEmpty';
+
+                    emptyMessage.className =
+                        'symptom-search-empty';
+
+                    emptyMessage.textContent =
+                        'No symptoms found. Try another search term.';
+
+
+                    const grid =
+                        document.getElementById(
+                            'allSymptomGrid'
+                        );
+
+
+                    if (grid) {
+
+                        grid.parentNode.appendChild(
+                            emptyMessage
+                        );
+
+                    }
+
+                }
+
+
+                emptyMessage.style.display =
+                    'block';
+
+            } else if (emptyMessage) {
+
+                emptyMessage.style.display =
+                    'none';
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   CUSTOM APP MODAL
+   ========================================================= */
+
+const appModal =
+    document.getElementById(
+        'appModal'
+    );
+
+
+const appModalClose =
+    document.getElementById(
+        'appModalClose'
+    );
+
+
+const appModalAction =
+    document.getElementById(
+        'appModalAction'
+    );
+
+
+const appModalTitle =
+    document.getElementById(
+        'appModalTitle'
+    );
+
+
+const appModalMessage =
+    document.getElementById(
+        'appModalMessage'
+    );
+
+
+const appModalIcon =
+    document.getElementById(
+        'appModalIcon'
+    );
+
+
+function showAppModal(
+    title,
+    message,
+    type = 'warning'
+) {
+
+    if (!appModal) {
+        return;
+    }
+
+
+    if (appModalTitle) {
+
+        appModalTitle.textContent =
+            title;
+
+    }
+
+
+    if (appModalMessage) {
+
+        appModalMessage.textContent =
+            message;
+
+    }
+
+
+    if (appModalIcon) {
+
+        appModalIcon.textContent =
+            type === 'success'
+                ? '✓'
+                : type === 'error'
+                    ? '!'
+                    : 'i';
+
+    }
+
+
+    appModal.classList.add(
+        'show'
+    );
+
+
+    appModal.setAttribute(
+        'aria-hidden',
+        'false'
+    );
+
+
+    document.body.classList.add(
+        'modal-open'
+    );
+
+}
+
+
+function closeAppModal() {
+
+    if (!appModal) {
+        return;
+    }
+
+
+    appModal.classList.remove(
+        'show'
+    );
+
+
+    appModal.setAttribute(
+        'aria-hidden',
+        'true'
+    );
+
+
+    document.body.classList.remove(
+        'modal-open'
+    );
+
+}
+
+
+if (appModalClose) {
+
+    appModalClose.addEventListener(
+        'click',
+        closeAppModal
+    );
+
+}
+
+
+if (appModalAction) {
+
+    appModalAction.addEventListener(
+        'click',
+        closeAppModal
+    );
+
+}
+
+
+if (appModal) {
+
+    appModal.addEventListener(
+        'click',
+        function (event) {
+
+            if (
+                event.target ===
+                appModal
+            ) {
+
+                closeAppModal();
+
+            }
+
+        }
+    );
+
+}
+
+/* =========================================================
+   ANALYZING OVERLAY
+   ========================================================= */
+
+function showAnalyzingOverlay() {
+
+    if (!analyzingOverlay) {
+        return;
+    }
+
+    analyzingOverlay.classList.add('show');
+
+    analyzingOverlay.setAttribute(
+        'aria-hidden',
+        'false'
+    );
+
+    const step1 =
+        document.getElementById('analysisStep1');
+
+    const step2 =
+        document.getElementById('analysisStep2');
+
+    const step3 =
+        document.getElementById('analysisStep3');
+
+    if (step1) {
+        step1.classList.add('active');
+    }
+
+    if (step2) {
+        step2.classList.remove('active');
+    }
+
+    if (step3) {
+        step3.classList.remove('active');
+    }
+
+    setTimeout(() => {
+
+        if (step1) {
+            step1.classList.remove('active');
+        }
+
+        if (step2) {
+            step2.classList.add('active');
+        }
+
+    }, 650);
+
+    setTimeout(() => {
+
+        if (step2) {
+            step2.classList.remove('active');
+        }
+
+        if (step3) {
+            step3.classList.add('active');
+        }
+
+    }, 1150);
+
+}
+
+
+function hideAnalyzingOverlay() {
+
+    if (!analyzingOverlay) {
+        return;
+    }
+
+    analyzingOverlay.classList.remove(
+        'show'
+    );
+
+    analyzingOverlay.setAttribute(
+        'aria-hidden',
+        'true'
+    );
+
+}
+
+
+/* =========================================================
+   CONFIDENCE DISPLAY
+   ========================================================= */
+
+function getConfidenceType(
+    confidence
+) {
+
+    if (confidence < 60) {
+        return 'low';
+    }
+
+    if (confidence < 85) {
+        return 'moderate';
+    }
+
+    return 'high';
+
+}
+
+
+function getConfidenceMessage(
+    confidence
+) {
+
+    if (confidence < 60) {
+
+        return 'Low confidence — the selected symptom pattern does not strongly match one category.';
+
+    }
+
+    if (confidence < 85) {
+
+        return 'Moderate confidence — the result is a useful academic model estimate, not a diagnosis.';
+
+    }
+
+    return 'High confidence — the selected symptoms closely match the learned pattern in the test model.';
+
+}
+
+
+function setConfidenceDisplay(
+    confidence
+) {
+
+    const value =
+        Number(confidence) || 0;
+
+    const safeValue =
+        Math.max(
+            0,
+            Math.min(
+                100,
+                value
+            )
+        );
+
+    const type =
+        getConfidenceType(
+            safeValue
+        );
+
+
+    if (confidenceElement) {
+
+        confidenceElement.classList.remove(
+            'confidence-low',
+            'confidence-moderate',
+            'confidence-high'
+        );
+
+        confidenceElement.classList.add(
+            `confidence-${type}`
+        );
+
+        confidenceElement.textContent =
+            safeValue.toFixed(2) + '%';
+
+    }
+
+
+    if (confidenceStatusElement) {
+
+        confidenceStatusElement.className =
+            `confidence-status ${type}`;
+
+        if (type === 'low') {
+
+            confidenceStatusElement.textContent =
+                'Low confidence';
+
+        } else if (type === 'moderate') {
+
+            confidenceStatusElement.textContent =
+                'Moderate confidence';
+
+        } else {
+
+            confidenceStatusElement.textContent =
+                'High confidence';
+
+        }
+
+    }
+
+
+    if (confidenceNoteElement) {
+
+        confidenceNoteElement.textContent =
+            getConfidenceMessage(
+                safeValue
+            );
+
+    }
+
+}
+
+
+function animateConfidence(
+    targetConfidence
+) {
+
+    const target =
+        Number(targetConfidence) || 0;
+
+    const duration =
+        900;
+
+    const startTime =
+        performance.now();
+
+
+    function animate(
+        currentTime
+    ) {
+
+        const elapsed =
+            currentTime - startTime;
+
+        const progress =
+            Math.min(
+                elapsed / duration,
+                1
+            );
+
+
+        const eased =
+            1 - Math.pow(
+                1 - progress,
+                3
+            );
+
+
+        const current =
+            target * eased;
+
+
+        setConfidenceDisplay(
+            current
+        );
+
+
+        if (progress < 1) {
+
+            requestAnimationFrame(
+                animate
+            );
+
+        } else {
+
+            setConfidenceDisplay(
+                target
+            );
+
+        }
+
+    }
+
+
+    requestAnimationFrame(
+        animate
+    );
+
+}
+
+
+/* =========================================================
+   REFERENCE LIST RENDERER
+   ========================================================= */
+
+function parseReferenceItems(
+    value
+) {
+
+    if (
+        value === null ||
+        value === undefined
+    ) {
+        return [];
+    }
+
+
+    if (Array.isArray(value)) {
+
+        return value
+            .map(item => String(item).trim())
+            .filter(Boolean);
+
+    }
+
+
+    if (typeof value === 'string') {
+
+        return value
+            .split(/\r?\n|•|;/)
+            .map(item => item.trim())
+            .filter(Boolean);
+
+    }
+
+
+    return [
+        String(value)
+    ];
+
+}
+
+
+function renderReferenceList(
+    container,
+    value,
+    emptyText = 'Information not available.'
+) {
+
+    if (!container) {
+        return;
+    }
+
+
+    const items =
+        parseReferenceItems(
+            value
+        );
+
+
+    container.innerHTML = '';
+
+
+    if (items.length === 0) {
+
+        const paragraph =
+            document.createElement('p');
+
+        paragraph.textContent =
+            emptyText;
+
+        container.appendChild(
+            paragraph
+        );
+
+        return;
+    }
+
+
+    const list =
+        document.createElement('ul');
+
+    items.forEach(item => {
+
+        const li =
+            document.createElement('li');
+
+        li.textContent =
+            item;
+
+        list.appendChild(
+            li
+        );
+
+    });
+
+
+    container.appendChild(
+        list
+    );
+
+}
+
+
+/* =========================================================
+   RESULT RENDERING
+   ========================================================= */
+
+function renderPrecautions(
+    value
+) {
+
+    const container =
+        document.getElementById(
+            'precautions'
+        );
+
+
+    if (!container) {
+        return;
+    }
+
+
+    const items =
+        parseReferenceItems(
+            value
+        );
+
+
+    container.innerHTML = '';
+
+
+    if (items.length === 0) {
+
+        const li =
+            document.createElement('li');
+
+        li.textContent =
+            'No precaution information available.';
+
+        container.appendChild(
+            li
+        );
+
+        return;
+    }
+
+
+    items.forEach(item => {
+
+        const li =
+            document.createElement('li');
+
+        li.textContent =
+            item;
+
+        container.appendChild(
+            li
+        );
+
+    });
+
+}
+
+
+function renderPredictionResult(
+    data
+) {
+
+    if (!data) {
+        return;
+    }
+
+
+    const diseaseName =
+        document.getElementById(
+            'diseaseName'
+        );
+
+
+    const resultSummary =
+        document.getElementById(
+            'resultSummary'
+        );
+
+
+    const specialist =
+        document.getElementById(
+            'specialist'
+        );
+
+
+    const description =
+        document.getElementById(
+            'description'
+        );
+
+
+    const medications =
+        document.getElementById(
+            'medications'
+        );
+
+
+    const diet =
+        document.getElementById(
+            'diet'
+        );
+
+
+    const workout =
+        document.getElementById(
+            'workout'
+        );
+
+
+    if (diseaseName) {
+
+        diseaseName.textContent =
+            data.disease ||
+            'Prediction unavailable';
+
+    }
+
+
+    if (resultSummary) {
+
+        const selectedCount =
+            allChecks.filter(
+                checkbox => checkbox.checked
+            ).length;
+
+        resultSummary.textContent =
+            `The model generated this best-matching category from ${selectedCount} selected symptom${selectedCount === 1 ? '' : 's'}.`;
+
+    }
+
+
+    if (specialist) {
+
+        specialist.textContent =
+            data.specialist ||
+            'General Physician';
+
+    }
+
+
+    if (description) {
+
+        description.textContent =
+            data.description ||
+            'No description available.';
+
+    }
+
+
+    renderReferenceList(
+        medications,
+        data.medications,
+        'No medication reference information available.'
+    );
+
+
+    renderPrecautions(
+        data.precautions
+    );
+
+
+    renderReferenceList(
+        diet,
+        data.diet,
+        'No diet information available.'
+    );
+
+
+    renderReferenceList(
+        workout,
+        data.workout,
+        'No lifestyle information available.'
+    );
+
+
+    animateConfidence(
+        data.confidence
+    );
+
+}
+
+
+/* =========================================================
+   RESET RESULT VIEW
+   ========================================================= */
+
+function resetPredictionView() {
+
+    if (result) {
+
+        result.classList.add(
+            'hidden'
+        );
+
+    }
+
+
+    if (diseaseName) {
+
+        diseaseName.textContent =
+            'AI Predicted Condition';
+
+    }
+
+
+    if (resultSummary) {
+
+        resultSummary.textContent =
+            'Prediction generated from selected symptoms.';
+
+    }
+
+
+    if (specialist) {
+
+        specialist.textContent =
+            'General Physician';
+
+    }
+
+
+    if (description) {
+
+        description.textContent =
+            'Information will appear here.';
+
+    }
+
+
+    if (medications) {
+
+        medications.innerHTML =
+            '<p>Information will appear here.</p>';
+
+    }
+
+
+    if (diet) {
+
+        diet.innerHTML =
+            '<p>Information will appear here.</p>';
+
+    }
+
+
+    if (workout) {
+
+        workout.innerHTML =
+            '<p>Information will appear here.</p>';
+
+    }
+
+
+    if (precautions) {
+
+        precautions.innerHTML =
+            '';
+
+    }
+
+
+    setConfidenceDisplay(
+        0
+    );
+
+
+    if (confidenceStatusElement) {
+
+        confidenceStatusElement.textContent =
+            'Awaiting result';
+
+        confidenceStatusElement.className =
+            'confidence-status moderate';
+
+    }
+
+
+    if (confidenceNoteElement) {
+
+        confidenceNoteElement.textContent =
+            "Confidence reflects the model's probability estimate for this prediction.";
+
+    }
+
+
+    updateAssessmentProgress();
+
+}
+
+
+/* =========================================================
+   NEW PREDICTION
+   ========================================================= */
+
+if (newPredictionBtn) {
+
+    newPredictionBtn.addEventListener(
+        'click',
+        function () {
+
+            resetPredictionView();
+
+
+            allChecks.forEach(
+                checkbox => {
+                    checkbox.checked = false;
+                }
+            );
+
+
+            updateCount();
+
+            syncShortcutStates();
+
+            renderSelectedSymptoms();
+
+            updateAssessmentProgress();
+
+
+            [
+                'patientName',
+                'patientAge',
+                'height',
+                'weight'
+            ].forEach(id => {
+
+                const input =
+                    document.getElementById(
+                        id
+                    );
+
+
+                if (input) {
+
+                    const field =
+                        input.closest(
+                            '.field'
+                        );
+
+
+                    if (field) {
+
+                        field.classList.remove(
+                            'valid',
+                            'invalid'
+                        );
+
+                    }
+
+                }
+
+            });
+
+
+            const patientNameInput =
+                document.getElementById(
+                    'patientName'
+                );
+
+
+            if (patientNameInput) {
+
+                patientNameInput.focus();
+
+            }
+
+
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   PREDICTION
+   ========================================================= */
+
+if (predictBtn) {
+
+    predictBtn.addEventListener(
+        'click',
+        async function () {
+
+            const patientName =
+                document
+                    .getElementById(
+                        'patientName'
+                    )
+                    .value
+                    .trim();
+
+
+            const age =
+                document
+                    .getElementById(
+                        'patientAge'
+                    )
+                    .value
+                    .trim();
+
+
+            const gender =
+                document
+                    .getElementById(
+                        'patientGender'
+                    )
+                    .value;
+
+
+            const bloodGroup =
+                document
+                    .getElementById(
+                        'bloodGroup'
+                    )
+                    .value;
+
+
+            const height =
+                document
+                    .getElementById(
+                        'height'
+                    )
+                    .value
+                    .trim();
+
+
+            const weight =
+                document
+                    .getElementById(
+                        'weight'
+                    )
+                    .value
+                    .trim();
+
+
+            const selectedSymptoms =
+                allChecks
+                    .filter(
+                        checkbox =>
+                            checkbox.checked
+                    )
+                    .map(
+                        checkbox =>
+                            checkbox.value
+                    );
+
+
+            /* -------------------------
+               PATIENT VALIDATION
+               ------------------------- */
+
+            if (
+                !validatePatientDetails()
+            ) {
+
+                showAppModal(
+                    'Check patient information',
+                    'Please correct the highlighted patient information before starting the assessment.'
+                );
+
+                return;
+
+            }
+
+
+            /* -------------------------
+               SYMPTOM VALIDATION
+               ------------------------- */
+
+            if (
+                selectedSymptoms.length === 0
+            ) {
+
+                showAppModal(
+                    'Select symptoms',
+                    'Please select at least one symptom before starting the assessment.'
+                );
+
+                return;
+
+            }
+
+
+            /* -------------------------
+               PREVENT DOUBLE SUBMIT
+               ------------------------- */
+
+            predictBtn.disabled =
+                true;
+
+
+            const originalButtonHTML =
+                predictBtn.innerHTML;
+
+
+            predictBtn.innerHTML =
+                'Analyzing...';
+
+
+            showAnalyzingOverlay();
+
+
+            const analysisStartedAt =
+                Date.now();
+
+
+            try {
+
+                const response =
+                    await fetch(
+                        '/predict',
+                        {
+                            method: 'POST',
+
+                            headers: {
+                                'Content-Type':
+                                    'application/json'
+                            },
+
+                            body:
+                                JSON.stringify({
+
+                                    symptoms:
+                                        selectedSymptoms,
+
+                                    patient: {
+
+                                        name:
+                                            patientName,
+
+                                        age:
+                                            Number(age),
+
+                                        gender:
+                                            gender,
+
+                                        blood_group:
+                                            bloodGroup,
+
+                                        height_cm:
+                                            height === ''
+                                                ? null
+                                                : Number(height),
+
+                                        weight_kg:
+                                            weight === ''
+                                                ? null
+                                                : Number(weight),
+
+                                        age_group:
+                                            currentAgeGroup
+
+                                    }
+
+                                })
+
+                        }
+                    );
+
+
+                let data = null;
+
+
+                try {
+
+                    data =
+                        await response.json();
+
+                } catch (jsonError) {
+
+                    data = null;
+
+                }
+
+
+                if (!response.ok) {
+
+                    if (
+                        response.status === 401 &&
+                        data &&
+                        data.redirect
+                    ) {
+
+                        window.location.href =
+                            data.redirect;
+
+                        return;
+
+                    }
+
+
+                    throw new Error(
+                        data &&
+                        data.message
+                            ? data.message
+                            : 'Unable to generate the prediction.'
+                    );
+
+                }
+
+
+                if (
+                    !data ||
+                    data.success === false
+                ) {
+
+                    throw new Error(
+                        data &&
+                        data.message
+                            ? data.message
+                            : 'The prediction could not be generated.'
+                    );
+
+                }
+
+
+                /* -------------------------
+                   MAINTAIN SMOOTH OVERLAY
+                   ------------------------- */
+
+                const elapsed =
+                    Date.now() -
+                    analysisStartedAt;
+
+
+                const minimumDisplayTime =
+                    1500;
+
+
+                if (
+                    elapsed <
+                    minimumDisplayTime
+                ) {
+
+                    await new Promise(
+                        resolve =>
+                            setTimeout(
+                                resolve,
+                                minimumDisplayTime -
+                                elapsed
+                            )
+                    );
+
+                }
+
+
+                hideAnalyzingOverlay();
+
+
+                renderPredictionResult(
+                    data
+                );
+
+
+                result.classList.remove(
+                    'hidden'
+                );
+
+
+                updateAssessmentProgress();
+
+
+                result.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+
+
+            } catch (error) {
+
+                console.error(
+                    'Prediction error:',
+                    error
+                );
+
+
+                hideAnalyzingOverlay();
+
+
+                showAppModal(
+                    'Prediction failed',
+                    error.message ||
+                    'Something went wrong while generating the prediction. Please try again.',
+                    'error'
+                );
+
+
+            } finally {
+
+                predictBtn.disabled =
+                    false;
+
+
+                predictBtn.innerHTML =
+                    originalButtonHTML;
+
+            }
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   DARK MODE
+   ========================================================= */
+
+const themeToggle =
+    document.getElementById(
+        'themeToggle'
+    );
+
+
+const themeIcon =
+    document.getElementById(
+        'themeIcon'
+    );
+
+
+const themeText =
+    document.getElementById(
+        'themeText'
+    );
+
+
+function applyTheme(
+    darkMode
+) {
+
+    document.body.classList.toggle(
+        'dark-mode',
+        darkMode
+    );
+
+
+    if (themeToggle) {
+
+        themeToggle.setAttribute(
+            'aria-pressed',
+            darkMode ? 'true' : 'false'
+        );
+
+
+        themeToggle.setAttribute(
+            'aria-label',
+            darkMode
+                ? 'Switch to light mode'
+                : 'Switch to dark mode'
+        );
+
+    }
+
+
+    if (themeIcon) {
+
+        themeIcon.textContent =
+            darkMode
+                ? '☀'
+                : '☾';
+
+    }
+
+
+    if (themeText) {
+
+        themeText.textContent =
+            darkMode
+                ? 'Light mode'
+                : 'Dark mode';
+
+    }
+
+
+    try {
+
+        localStorage.setItem(
+            'medipredict-theme',
+            darkMode
+                ? 'dark'
+                : 'light'
+        );
+
+    } catch (error) {
+
+        console.warn(
+            'Unable to save theme preference.',
+            error
+        );
+
+    }
+
+}
+
+
+if (themeToggle) {
+
+    themeToggle.addEventListener(
+        'click',
+        function () {
+
+            const isDark =
+                document.body.classList.contains(
+                    'dark-mode'
+                );
+
+
+            applyTheme(
+                !isDark
+            );
+
+        }
+    );
+
+}
+
+
+try {
+
+    const savedTheme =
+        localStorage.getItem(
+            'medipredict-theme'
+        );
+
+
+    if (
+        savedTheme === 'dark'
+    ) {
+
+        applyTheme(
+            true
+        );
+
+    } else {
+
+        applyTheme(
+            false
+        );
+
+    }
+
+} catch (error) {
+
+    applyTheme(
+        false
+    );
+
+}
+
+
+/* =========================================================
+   MODEL PERFORMANCE COUNTERS
+   ========================================================= */
+
+const metricValues = [
+    ...document.querySelectorAll(
+        '.metric-value[data-value]'
+    )
+];
+
+
+function animateMetric(
+    element
+) {
+
+    const target =
+        Number(
+            element.dataset.value
+        ) || 0;
+
+
+    const duration =
+        1000;
+
+
+    const startTime =
+        performance.now();
+
+
+    function updateMetric(
+        currentTime
+    ) {
+
+        const elapsed =
+            currentTime -
+            startTime;
+
+
+        const progress =
+            Math.min(
+                elapsed / duration,
+                1
+            );
+
+
+        const eased =
+            1 -
+            Math.pow(
+                1 - progress,
+                3
+            );
+
+
+        const current =
+            target *
+            eased;
+
+
+        element.textContent =
+            current.toFixed(2) +
+            '%';
+
+
+        if (
+            progress < 1
+        ) {
+
+            requestAnimationFrame(
+                updateMetric
+            );
+
+        } else {
+
+            element.textContent =
+                target.toFixed(2) +
+                '%';
+
+        }
+
+    }
+
+
+    requestAnimationFrame(
+        updateMetric
+    );
+
+}
+
+
+if (
+    metricValues.length > 0
+) {
+
+    const metricObserver =
+        new IntersectionObserver(
+            entries => {
+
+                entries.forEach(
+                    entry => {
+
+                        if (
+                            entry.isIntersecting
+                        ) {
+
+                            animateMetric(
+                                entry.target
+                            );
+
+
+                            metricObserver.unobserve(
+                                entry.target
+                            );
+
+                        }
+
+                    }
+                );
+
+            },
+            {
+                threshold: 0.25
+            }
+        );
+
+
+    metricValues.forEach(
+        element => {
+
+            metricObserver.observe(
+                element
+            );
+
+        }
+    );
+
+}
+
+
+/* =========================================================
+   INITIALIZATION
+   ========================================================= */
+
+renderShortcuts(
+    'child'
+);
+
+updateCount();
+
+renderSelectedSymptoms();
+
+updateAssessmentProgress();
+
+
+if (modalVisibleCount) {
+
+    modalVisibleCount.textContent =
+        allSymptomCards.length;
+
+}
+
+
+resetPredictionView();
+
+updateAssessmentProgress();
+
+
+</script>
+
+</body>
+
+</html>

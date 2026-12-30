@@ -1,0 +1,1939 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Prediction History | MediPredict AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #f5f8fc;
+            color: #172033;
+        }
+
+        /* ==========================================
+           TOP NAVIGATION
+        ========================================== */
+
+        .topbar {
+            height: 72px;
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            padding: 0 5%;
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+
+            border-radius: 12px;
+
+            background: #2563eb;
+            color: white;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 22px;
+            font-weight: bold;
+
+            box-shadow:
+                0 6px 16px rgba(37, 99, 235, 0.20);
+        }
+
+        .brand-name {
+            font-size: 21px;
+            font-weight: 800;
+        }
+
+        .brand-name span {
+            color: #2563eb;
+        }
+
+        .brand-sub {
+            font-size: 11px;
+            color: #6b7280;
+            margin-top: 2px;
+        }
+
+        .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .patient-pill {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            padding: 8px 13px;
+
+            background: #eff6ff;
+            border-radius: 20px;
+
+            color: #1d4ed8;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .nav-btn {
+            text-decoration: none;
+
+            padding: 9px 15px;
+
+            border-radius: 9px;
+
+            border: 1px solid #e5e7eb;
+
+            color: #374151;
+            background: white;
+
+            font-size: 13px;
+            font-weight: 600;
+
+            transition: 0.2s;
+        }
+
+        .nav-btn:hover {
+            background: #eff6ff;
+            color: #2563eb;
+            border-color: #bfdbfe;
+        }
+
+        .logout-btn:hover {
+            background: #fef2f2;
+            color: #dc2626;
+            border-color: #fecaca;
+        }
+
+        /* ==========================================
+           MAIN
+        ========================================== */
+
+        .container {
+            width: 90%;
+            max-width: 1150px;
+
+            margin: 0 auto;
+
+            padding: 45px 0 60px;
+        }
+
+        .page-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            gap: 20px;
+
+            margin-bottom: 25px;
+        }
+
+        .page-header h1 {
+            font-size: 32px;
+            margin-bottom: 8px;
+        }
+
+        .page-header p {
+            color: #6b7280;
+            font-size: 15px;
+        }
+
+        .new-assessment {
+            display: inline-block;
+
+            text-decoration: none;
+
+            background: #2563eb;
+            color: white;
+
+            padding: 11px 18px;
+
+            border-radius: 10px;
+
+            font-size: 13px;
+            font-weight: 700;
+
+            transition: 0.2s;
+        }
+
+        .new-assessment:hover {
+            background: #1d4ed8;
+            transform: translateY(-2px);
+        }
+
+        /* ==========================================
+           FILTER PANEL
+        ========================================== */
+
+        .filter-panel {
+            background: white;
+
+            border: 1px solid #e5e7eb;
+
+            border-radius: 18px;
+
+            padding: 20px;
+
+            margin-bottom: 25px;
+
+            box-shadow:
+                0 5px 20px rgba(15, 23, 42, 0.03);
+        }
+
+        .filter-title {
+            font-size: 15px;
+            font-weight: 800;
+
+            margin-bottom: 15px;
+        }
+
+        .filter-grid {
+            display: grid;
+
+            grid-template-columns:
+                2fr 1fr 1fr auto;
+
+            gap: 12px;
+
+            align-items: center;
+        }
+
+        .filter-input,
+        .filter-select {
+            width: 100%;
+
+            padding: 11px 13px;
+
+            border: 1px solid #dbe2ea;
+
+            border-radius: 10px;
+
+            background: white;
+
+            color: #172033;
+
+            font-size: 13px;
+
+            outline: none;
+
+            transition: 0.2s;
+        }
+
+        .filter-input:focus,
+        .filter-select:focus {
+            border-color: #2563eb;
+
+            box-shadow:
+                0 0 0 3px rgba(37, 99, 235, 0.10);
+        }
+
+        .clear-btn {
+            padding: 11px 15px;
+
+            border-radius: 10px;
+
+            border: 1px solid #e5e7eb;
+
+            background: #f8fafc;
+
+            color: #374151;
+
+            font-size: 13px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+        }
+
+        .clear-btn:hover {
+            background: #fef2f2;
+
+            color: #dc2626;
+
+            border-color: #fecaca;
+        }
+
+        /* ==========================================
+           RESULT COUNT
+        ========================================== */
+
+        .history-summary {
+            display: flex;
+
+            justify-content: space-between;
+
+            align-items: center;
+
+            margin-bottom: 15px;
+
+            color: #64748b;
+
+            font-size: 13px;
+        }
+
+        .history-summary strong {
+            color: #172033;
+        }
+
+        /* ==========================================
+           HISTORY GRID
+        ========================================== */
+
+        .history-grid {
+            display: grid;
+
+            grid-template-columns:
+                repeat(
+                    auto-fit,
+                    minmax(320px, 1fr)
+                );
+
+            gap: 20px;
+        }
+
+        .prediction-card {
+            background: white;
+
+            border:
+                1px solid #e5e7eb;
+
+            border-radius: 18px;
+
+            padding: 24px;
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.2s ease,
+                border-color 0.2s ease;
+        }
+
+        .prediction-card:hover {
+            transform:
+                translateY(-4px);
+
+            border-color:
+                #bfdbfe;
+
+            box-shadow:
+                0 15px 35px
+                rgba(15, 23, 42, 0.08);
+        }
+
+        .card-top {
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                flex-start;
+
+            gap: 15px;
+
+            margin-bottom: 20px;
+        }
+
+        .disease {
+            font-size: 20px;
+
+            font-weight: 800;
+
+            color: #172033;
+        }
+
+        .confidence {
+            background: #eff6ff;
+
+            color: #1d4ed8;
+
+            padding: 7px 10px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            white-space: nowrap;
+        }
+
+        .status {
+            display: inline-block;
+
+            margin-top: 7px;
+
+            font-size: 12px;
+
+            color: #64748b;
+        }
+
+        .info-block {
+            margin-top: 17px;
+        }
+
+        .info-label {
+            font-size: 11px;
+
+            font-weight: 800;
+
+            color: #64748b;
+
+            text-transform:
+                uppercase;
+
+            letter-spacing:
+                0.5px;
+
+            margin-bottom: 7px;
+        }
+
+        .info-value {
+            font-size: 14px;
+
+            color: #374151;
+
+            line-height: 1.5;
+        }
+
+        .symptoms {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 7px;
+        }
+
+        .symptom {
+            background: #eff6ff;
+
+            color: #1d4ed8;
+
+            padding: 6px 9px;
+
+            border-radius: 7px;
+
+            font-size: 12px;
+        }
+
+        .card-footer {
+            border-top:
+                1px solid #f1f5f9;
+
+            margin-top: 20px;
+
+            padding-top: 15px;
+
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items: center;
+
+            gap: 10px;
+
+            color: #94a3b8;
+
+            font-size: 12px;
+        }
+
+        .view-btn {
+            border: none;
+
+            background: transparent;
+
+            color: #2563eb;
+
+            font-size: 12px;
+
+            font-weight: 700;
+
+            cursor: pointer;
+
+            padding: 5px 0;
+        }
+
+        .view-btn:hover {
+            color: #1d4ed8;
+
+            text-decoration: underline;
+        }
+
+        /* ==========================================
+           EMPTY STATE
+        ========================================== */
+
+        .empty-state {
+            background: white;
+
+            border:
+                1px solid #e5e7eb;
+
+            border-radius: 18px;
+
+            padding: 60px 25px;
+
+            text-align: center;
+        }
+
+        .empty-icon {
+            font-size: 45px;
+
+            margin-bottom: 15px;
+        }
+
+        .empty-state h2 {
+            font-size: 21px;
+
+            margin-bottom: 8px;
+        }
+
+        .empty-state p {
+            color: #6b7280;
+
+            font-size: 14px;
+
+            margin-bottom: 22px;
+        }
+
+        /* ==========================================
+           NO MATCH STATE
+        ========================================== */
+
+        .no-match {
+            display: none;
+
+            background: white;
+
+            border:
+                1px solid #e5e7eb;
+
+            border-radius: 18px;
+
+            padding: 50px 25px;
+
+            text-align: center;
+        }
+
+        .no-match-icon {
+            font-size: 40px;
+
+            margin-bottom: 12px;
+        }
+
+        .no-match h2 {
+            font-size: 20px;
+
+            margin-bottom: 7px;
+        }
+
+        .no-match p {
+            color: #6b7280;
+
+            font-size: 13px;
+        }
+
+        /* ==========================================
+           ERROR MESSAGE
+        ========================================== */
+
+        .error-box {
+            background: #fef2f2;
+
+            border:
+                1px solid #fecaca;
+
+            color: #991b1b;
+
+            border-radius: 12px;
+
+            padding: 15px 18px;
+
+            margin-bottom: 22px;
+
+            font-size: 13px;
+        }
+
+        /* ==========================================
+           MODAL
+        ========================================== */
+
+        .modal-overlay {
+            position: fixed;
+
+            inset: 0;
+
+            background:
+                rgba(15, 23, 42, 0.55);
+
+            display: none;
+
+            align-items: center;
+            justify-content: center;
+
+            padding: 20px;
+
+            z-index: 1000;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+        }
+
+        .modal {
+            width: 100%;
+
+            max-width: 650px;
+
+            max-height: 90vh;
+
+            overflow-y: auto;
+
+            background: white;
+
+            border-radius: 20px;
+
+            padding: 28px;
+
+            box-shadow:
+                0 25px 70px
+                rgba(15, 23, 42, 0.25);
+
+            animation:
+                modalIn 0.2s ease;
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+
+                transform:
+                    translateY(15px)
+                    scale(0.98);
+            }
+
+            to {
+                opacity: 1;
+
+                transform:
+                    translateY(0)
+                    scale(1);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+
+            justify-content:
+                space-between;
+
+            align-items:
+                flex-start;
+
+            gap: 15px;
+
+            margin-bottom: 25px;
+        }
+
+        .modal-header h2 {
+            font-size: 23px;
+
+            margin-bottom: 5px;
+        }
+
+        .modal-header p {
+            color: #64748b;
+
+            font-size: 13px;
+        }
+
+        .close-modal {
+            width: 35px;
+
+            height: 35px;
+
+            border-radius: 9px;
+
+            border: 1px solid #e5e7eb;
+
+            background: white;
+
+            cursor: pointer;
+
+            font-size: 18px;
+
+            color: #64748b;
+
+            transition: 0.2s;
+        }
+
+        .close-modal:hover {
+            background: #fef2f2;
+
+            color: #dc2626;
+
+            border-color: #fecaca;
+        }
+
+        .modal-section {
+            margin-top: 20px;
+        }
+
+        .modal-label {
+            font-size: 11px;
+
+            text-transform: uppercase;
+
+            letter-spacing: 0.5px;
+
+            font-weight: 800;
+
+            color: #64748b;
+
+            margin-bottom: 8px;
+        }
+
+        .modal-value {
+            font-size: 15px;
+
+            color: #374151;
+
+            line-height: 1.6;
+        }
+
+        .modal-confidence {
+            display: inline-block;
+
+            background: #eff6ff;
+
+            color: #1d4ed8;
+
+            padding: 8px 12px;
+
+            border-radius: 20px;
+
+            font-weight: 800;
+
+            font-size: 13px;
+        }
+
+        .modal-symptoms {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            gap: 7px;
+        }
+
+        /* ==========================================
+           FOOTER
+        ========================================== */
+
+        footer {
+            text-align: center;
+
+            color: #94a3b8;
+
+            font-size: 12px;
+
+            padding-top: 35px;
+        }
+
+        /* ==========================================
+           RESPONSIVE
+        ========================================== */
+
+        @media (max-width: 850px) {
+
+            .filter-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .clear-btn {
+                width: 100%;
+            }
+        }
+
+        @media (max-width: 700px) {
+
+            .page-header {
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+
+            .patient-pill {
+                display: none;
+            }
+
+            .brand-sub {
+                display: none;
+            }
+
+            .history-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .container {
+                width: 92%;
+
+                padding-top: 30px;
+            }
+
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .history-summary {
+                align-items: flex-start;
+
+                flex-direction: column;
+
+                gap: 5px;
+            }
+
+            .card-footer {
+                flex-direction: column;
+
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- ==========================================
+     NAVIGATION
+========================================== -->
+
+<header class="topbar">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            ✚
+        </div>
+
+        <div>
+
+            <div class="brand-name">
+                MediPredict<span>AI</span>
+            </div>
+
+            <div class="brand-sub">
+                Intelligent Health Assessment
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <div class="nav-right">
+
+        <div class="patient-pill">
+
+            👤
+
+            <span>
+                {{ user_name }}
+            </span>
+
+        </div>
+
+        <a
+            href="/dashboard"
+            class="nav-btn"
+        >
+            Dashboard
+        </a>
+
+        <a
+            href="/logout"
+            class="nav-btn logout-btn"
+        >
+            Logout
+        </a>
+
+    </div>
+
+</header>
+
+
+<!-- ==========================================
+     MAIN
+========================================== -->
+
+<main class="container">
+
+    <div class="page-header">
+
+        <div>
+
+            <h1>
+                Prediction History
+            </h1>
+
+            <p>
+                Review your previous MediPredict AI assessments.
+            </p>
+
+        </div>
+
+        <a
+            href="/"
+            class="new-assessment"
+        >
+            + New Assessment
+        </a>
+
+    </div>
+
+
+    {% if history_error %}
+
+        <div class="error-box">
+            {{ history_error }}
+        </div>
+
+    {% endif %}
+
+
+    {% if predictions %}
+
+        <!-- ==========================================
+             FILTERS
+        ========================================== -->
+
+        <div class="filter-panel">
+
+            <div class="filter-title">
+                🔍 Search & Filter Assessments
+            </div>
+
+            <div class="filter-grid">
+
+                <input
+                    type="text"
+                    id="searchInput"
+                    class="filter-input"
+                    placeholder="Search disease, specialist, or symptom..."
+                    oninput="applyFilters()"
+                >
+
+                <select
+                    id="confidenceFilter"
+                    class="filter-select"
+                    onchange="applyFilters()"
+                >
+
+                    <option value="all">
+                        All Confidence
+                    </option>
+
+                    <option value="high">
+                        High — 85%+
+                    </option>
+
+                    <option value="moderate">
+                        Moderate — 60–84.99%
+                    </option>
+
+                    <option value="low">
+                        Low — Below 60%
+                    </option>
+
+                </select>
+
+
+                <select
+                    id="dateFilter"
+                    class="filter-select"
+                    onchange="applyFilters()"
+                >
+
+                    <option value="all">
+                        All Dates
+                    </option>
+
+                    <option value="7">
+                        Last 7 Days
+                    </option>
+
+                    <option value="30">
+                        Last 30 Days
+                    </option>
+
+                    <option value="90">
+                        Last 90 Days
+                    </option>
+
+                </select>
+
+
+                <button
+                    type="button"
+                    class="clear-btn"
+                    onclick="clearFilters()"
+                >
+                    Clear
+                </button>
+
+            </div>
+
+        </div>
+
+
+        <!-- ==========================================
+             SUMMARY
+        ========================================== -->
+
+        <div class="history-summary">
+
+            <span>
+                Showing
+                <strong id="visibleCount">
+                    {{ predictions|length }}
+                </strong>
+                of
+                <strong>
+                    {{ predictions|length }}
+                </strong>
+                assessments
+            </span>
+
+            <span>
+                Patient:
+                <strong>{{ user_name }}</strong>
+            </span>
+
+        </div>
+
+
+        <!-- ==========================================
+             HISTORY GRID
+        ========================================== -->
+
+        <div
+            class="history-grid"
+            id="historyGrid"
+        >
+
+            {% for prediction in predictions %}
+
+                <div
+                    class="prediction-card"
+                    data-disease="{{ prediction.disease|lower }}"
+                    data-specialist="{{ prediction.specialist|lower }}"
+                    data-symptoms="{{ prediction.symptoms|join(' ')|lower }}"
+                    data-confidence="{{ prediction.confidence if prediction.confidence is not none else 0 }}"
+                    data-date="{{ prediction.created_at }}"
+                >
+
+                    <div class="card-top">
+
+                        <div>
+
+                            <div class="disease">
+                                {{ prediction.disease }}
+                            </div>
+
+                            <div class="status">
+                                {{ prediction.confidence_status }}
+                            </div>
+
+                        </div>
+
+
+                        <div class="confidence">
+
+                            {% if prediction.confidence is not none %}
+
+                                {{ "%.2f"|format(prediction.confidence) }}%
+
+                            {% else %}
+
+                                N/A
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- SPECIALIST -->
+
+                    <div class="info-block">
+
+                        <div class="info-label">
+                            Recommended Specialist
+                        </div>
+
+                        <div class="info-value">
+                            {{ prediction.specialist }}
+                        </div>
+
+                    </div>
+
+
+                    <!-- SYMPTOMS -->
+
+                    <div class="info-block">
+
+                        <div class="info-label">
+                            Symptoms
+                        </div>
+
+                        <div class="symptoms">
+
+                            {% if prediction.symptoms %}
+
+                                {% for symptom in prediction.symptoms %}
+
+                                    <span class="symptom">
+                                        {{ symptom }}
+                                    </span>
+
+                                {% endfor %}
+
+                            {% else %}
+
+                                <span class="info-value">
+                                    No symptoms recorded.
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+                    </div>
+
+
+                    <!-- FOOTER -->
+
+                    <div class="card-footer">
+
+                        <span>
+                            🕒 {{ prediction.created_at }}
+                        </span>
+
+                        <button
+                            type="button"
+                            class="view-btn"
+                            onclick="openPredictionModal(this)"
+                        >
+                            View Details →
+                        </button>
+
+                    </div>
+
+
+                    <!-- HIDDEN DATA FOR MODAL -->
+
+                    <script type="application/json" class="prediction-data">
+                    {
+                        "disease": {{ prediction.disease|tojson }},
+                        "confidence": {{ prediction.confidence|tojson }},
+                        "confidence_status": {{ prediction.confidence_status|tojson }},
+                        "specialist": {{ prediction.specialist|tojson }},
+                        "symptoms": {{ prediction.symptoms|tojson }},
+                        "created_at": {{ prediction.created_at|tojson }}
+                    }
+                    </script>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- ==========================================
+             NO MATCH
+        ========================================== -->
+
+        <div
+            class="no-match"
+            id="noMatch"
+        >
+
+            <div class="no-match-icon">
+                🔎
+            </div>
+
+            <h2>
+                No Matching Assessments
+            </h2>
+
+            <p>
+                Try changing your search or filter options.
+            </p>
+
+        </div>
+
+
+    {% else %}
+
+        <!-- ==========================================
+             EMPTY STATE
+        ========================================== -->
+
+        <div class="empty-state">
+
+            <div class="empty-icon">
+                📋
+            </div>
+
+            <h2>
+                No Prediction History
+            </h2>
+
+            <p>
+                You haven't completed an assessment yet.
+            </p>
+
+            <a
+                href="/"
+                class="new-assessment"
+            >
+                Start Your First Assessment
+            </a>
+
+        </div>
+
+    {% endif %}
+
+
+    <footer>
+
+        MediPredict AI · Intelligent Health Assessment
+
+        <br><br>
+
+        Educational project — not a substitute for
+        professional medical diagnosis.
+
+    </footer>
+
+</main>
+
+
+<!-- ==========================================
+     DETAILS MODAL
+========================================== -->
+
+<div
+    class="modal-overlay"
+    id="predictionModal"
+    onclick="closeModalOnOverlay(event)"
+>
+
+    <div
+        class="modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="modalTitle"
+    >
+
+        <div class="modal-header">
+
+            <div>
+
+                <h2 id="modalTitle">
+                    Prediction Details
+                </h2>
+
+                <p>
+                    MediPredict AI assessment record
+                </p>
+
+            </div>
+
+            <button
+                type="button"
+                class="close-modal"
+                onclick="closePredictionModal()"
+                aria-label="Close"
+            >
+                ×
+            </button>
+
+        </div>
+
+
+        <!-- DISEASE -->
+
+        <div class="modal-section">
+
+            <div class="modal-label">
+                AI Predicted Condition
+            </div>
+
+            <div
+                class="modal-value"
+                id="modalDisease"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <!-- CONFIDENCE -->
+
+        <div class="modal-section">
+
+            <div class="modal-label">
+                Confidence
+            </div>
+
+            <div
+                class="modal-confidence"
+                id="modalConfidence"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <!-- STATUS -->
+
+        <div class="modal-section">
+
+            <div class="modal-label">
+                Confidence Status
+            </div>
+
+            <div
+                class="modal-value"
+                id="modalStatus"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <!-- SPECIALIST -->
+
+        <div class="modal-section">
+
+            <div class="modal-label">
+                Recommended Specialist
+            </div>
+
+            <div
+                class="modal-value"
+                id="modalSpecialist"
+            >
+                —
+            </div>
+
+        </div>
+
+
+        <!-- SYMPTOMS -->
+
+        <div class="modal-section">
+
+            <div class="modal-label">
+                Symptoms Used
+            </div>
+
+            <div
+                class="modal-symptoms"
+                id="modalSymptoms"
+            >
+            </div>
+
+        </div>
+
+
+        <!-- DATE -->
+
+        <div class="modal-section">
+
+            <div class="modal-label">
+                Assessment Date
+            </div>
+
+            <div
+                class="modal-value"
+                id="modalDate"
+            >
+                —
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<script>
+
+    /* ==========================================
+       STORE ORIGINAL TOTAL
+    ========================================== */
+
+    const totalPredictions =
+        document.querySelectorAll(".prediction-card").length;
+
+
+    /* ==========================================
+       FILTER PREDICTIONS
+    ========================================== */
+
+    function applyFilters() {
+
+        const search =
+            document
+                .getElementById("searchInput")
+                .value
+                .trim()
+                .toLowerCase();
+
+        const confidenceFilter =
+            document
+                .getElementById("confidenceFilter")
+                .value;
+
+        const dateFilter =
+            document
+                .getElementById("dateFilter")
+                .value;
+
+
+        const cards =
+            document.querySelectorAll(
+                ".prediction-card"
+            );
+
+
+        let visible = 0;
+
+
+        cards.forEach(card => {
+
+            const disease =
+                card.dataset.disease || "";
+
+            const specialist =
+                card.dataset.specialist || "";
+
+            const symptoms =
+                card.dataset.symptoms || "";
+
+            const confidence =
+                parseFloat(
+                    card.dataset.confidence || "0"
+                );
+
+
+            /* ----------------------------
+               SEARCH
+            ---------------------------- */
+
+            const searchMatch =
+                !search ||
+                disease.includes(search) ||
+                specialist.includes(search) ||
+                symptoms.includes(search);
+
+
+            /* ----------------------------
+               CONFIDENCE
+            ---------------------------- */
+
+            let confidenceMatch = true;
+
+
+            if (confidenceFilter === "high") {
+
+                confidenceMatch =
+                    confidence >= 85;
+
+            }
+
+            else if (confidenceFilter === "moderate") {
+
+                confidenceMatch =
+                    confidence >= 60 &&
+                    confidence < 85;
+
+            }
+
+            else if (confidenceFilter === "low") {
+
+                confidenceMatch =
+                    confidence < 60;
+
+            }
+
+
+            /* ----------------------------
+               DATE
+            ---------------------------- */
+
+            let dateMatch = true;
+
+
+            if (dateFilter !== "all") {
+
+                const days =
+                    parseInt(dateFilter);
+
+                const cardDate =
+                    parseHistoryDate(
+                        card.dataset.date
+                    );
+
+                if (cardDate) {
+
+                    const now =
+                        new Date();
+
+                    const difference =
+                        now - cardDate;
+
+                    const daysDifference =
+                        difference /
+                        (1000 * 60 * 60 * 24);
+
+                    dateMatch =
+                        daysDifference >= 0 &&
+                        daysDifference <= days;
+
+                }
+
+            }
+
+
+            /* ----------------------------
+               FINAL RESULT
+            ---------------------------- */
+
+            const show =
+                searchMatch &&
+                confidenceMatch &&
+                dateMatch;
+
+
+            card.style.display =
+                show ? "" : "none";
+
+
+            if (show) {
+                visible++;
+            }
+
+        });
+
+
+        document.getElementById(
+            "visibleCount"
+        ).textContent = visible;
+
+
+        const noMatch =
+            document.getElementById("noMatch");
+
+
+        if (noMatch) {
+
+            noMatch.style.display =
+                visible === 0
+                    ? "block"
+                    : "none";
+
+        }
+
+    }
+
+
+    /* ==========================================
+       DATE PARSER
+    ========================================== */
+
+    function parseHistoryDate(dateString) {
+
+        if (!dateString) {
+            return null;
+        }
+
+
+        /*
+         * Flask formats dates as:
+         *
+         * 05 Oct 2026, 07:30 PM
+         */
+
+        const match =
+            dateString.match(
+                /^(\d{2})\s+([A-Za-z]{3})\s+(\d{4}),\s+(\d{2}):(\d{2})\s+(AM|PM)$/
+            );
+
+
+        if (!match) {
+
+            /*
+             * Fallback for browser-readable dates.
+             */
+
+            const fallback =
+                new Date(dateString);
+
+            return isNaN(fallback.getTime())
+                ? null
+                : fallback;
+
+        }
+
+
+        const day =
+            parseInt(match[1]);
+
+        const monthNames = [
+            "Jan",
+            "Feb",
+            "Mar",
+            "Apr",
+            "May",
+            "Jun",
+            "Jul",
+            "Aug",
+            "Sep",
+            "Oct",
+            "Nov",
+            "Dec"
+        ];
+
+
+        const month =
+            monthNames.indexOf(match[2]);
+
+
+        const year =
+            parseInt(match[3]);
+
+
+        let hour =
+            parseInt(match[4]);
+
+        const minute =
+            parseInt(match[5]);
+
+
+        const period =
+            match[6];
+
+
+        if (period === "PM" && hour !== 12) {
+            hour += 12;
+        }
+
+        if (period === "AM" && hour === 12) {
+            hour = 0;
+        }
+
+
+        return new Date(
+            year,
+            month,
+            day,
+            hour,
+            minute
+        );
+
+    }
+
+
+    /* ==========================================
+       OPEN DETAILS MODAL
+    ========================================== */
+
+    function openPredictionModal(button) {
+
+        const card =
+            button.closest(
+                ".prediction-card"
+            );
+
+
+        const dataElement =
+            card.querySelector(
+                ".prediction-data"
+            );
+
+
+        if (!dataElement) {
+            return;
+        }
+
+
+        let prediction;
+
+
+        try {
+
+            prediction =
+                JSON.parse(
+                    dataElement.textContent
+                );
+
+        }
+
+        catch (error) {
+
+            console.error(
+                "Unable to read prediction data:",
+                error
+            );
+
+            return;
+        }
+
+
+        document.getElementById(
+            "modalDisease"
+        ).textContent =
+            prediction.disease || "N/A";
+
+
+        if (
+            prediction.confidence !== null &&
+            prediction.confidence !== undefined
+        ) {
+
+            document.getElementById(
+                "modalConfidence"
+            ).textContent =
+                Number(
+                    prediction.confidence
+                ).toFixed(2) + "%";
+
+        }
+
+        else {
+
+            document.getElementById(
+                "modalConfidence"
+            ).textContent =
+                "N/A";
+
+        }
+
+
+        document.getElementById(
+            "modalStatus"
+        ).textContent =
+            prediction.confidence_status || "N/A";
+
+
+        document.getElementById(
+            "modalSpecialist"
+        ).textContent =
+            prediction.specialist || "N/A";
+
+
+        document.getElementById(
+            "modalDate"
+        ).textContent =
+            prediction.created_at || "N/A";
+
+
+        const symptomsContainer =
+            document.getElementById(
+                "modalSymptoms"
+            );
+
+
+        symptomsContainer.innerHTML = "";
+
+
+        if (
+            Array.isArray(
+                prediction.symptoms
+            ) &&
+            prediction.symptoms.length > 0
+        ) {
+
+            prediction.symptoms.forEach(
+                symptom => {
+
+                    const span =
+                        document.createElement(
+                            "span"
+                        );
+
+                    span.className =
+                        "symptom";
+
+                    span.textContent =
+                        symptom;
+
+                    symptomsContainer.appendChild(
+                        span
+                    );
+
+                }
+            );
+
+        }
+
+        else {
+
+            const span =
+                document.createElement(
+                    "span"
+                );
+
+            span.className =
+                "info-value";
+
+            span.textContent =
+                "No symptoms recorded.";
+
+            symptomsContainer.appendChild(
+                span
+            );
+
+        }
+
+
+        document
+            .getElementById(
+                "predictionModal"
+            )
+            .classList.add("active");
+
+
+        document.body.style.overflow =
+            "hidden";
+
+    }
+
+
+    /* ==========================================
+       CLOSE MODAL
+    ========================================== */
+
+    function closePredictionModal() {
+
+        document
+            .getElementById(
+                "predictionModal"
+            )
+            .classList.remove("active");
+
+
+        document.body.style.overflow =
+            "";
+
+    }
+
+
+    /* ==========================================
+       CLOSE BY CLICKING OVERLAY
+    ========================================== */
+
+    function closeModalOnOverlay(event) {
+
+        if (
+            event.target.id ===
+            "predictionModal"
+        ) {
+
+            closePredictionModal();
+
+        }
+
+    }
+
+
+    /* ==========================================
+       ESC KEY
+    ========================================== */
+
+    document.addEventListener(
+        "keydown",
+        function(event) {
+
+            if (event.key === "Escape") {
+
+                closePredictionModal();
+
+            }
+
+        }
+    );
+
+
+    /* ==========================================
+       CLEAR FILTERS
+    ========================================== */
+
+    function clearFilters() {
+
+        document.getElementById(
+            "searchInput"
+        ).value = "";
+
+
+        document.getElementById(
+            "confidenceFilter"
+        ).value = "all";
+
+
+        document.getElementById(
+            "dateFilter"
+        ).value = "all";
+
+
+        applyFilters();
+
+    }
+
+</script>
+
+</body>
+
+</html>

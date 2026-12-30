@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>MediPredict AI | Patient Registration</title>
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Manrope:wght@700;800&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: Inter, sans-serif;
+            background:
+                radial-gradient(
+                    circle at top left,
+                    rgba(15, 128, 145, 0.14),
+                    transparent 35%
+                ),
+                linear-gradient(
+                    135deg,
+                    #f5fbfc,
+                    #eef5f7
+                );
+            color: #17212b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 30px 18px;
+        }
+
+        .register-container {
+            width: min(460px, 100%);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 22px;
+        }
+
+        .brand-icon {
+            width: 58px;
+            height: 58px;
+            margin: 0 auto 12px;
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #0f8091;
+            color: white;
+            font-size: 27px;
+            font-weight: 800;
+            box-shadow: 0 12px 30px rgba(15, 128, 145, 0.22);
+        }
+
+        .brand-name {
+            font-family: Manrope, sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .brand-name span {
+            color: #0f8091;
+        }
+
+        .brand-sub {
+            margin-top: 4px;
+            color: #71808d;
+            font-size: 13px;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border: 1px solid #dce8eb;
+            border-radius: 24px;
+            padding: 32px;
+            box-shadow: 0 22px 60px rgba(23, 33, 43, 0.10);
+        }
+
+        .card-kicker {
+            color: #0f8091;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.12em;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        h1 {
+            margin: 0;
+            font-family: Manrope, sans-serif;
+            font-size: 28px;
+        }
+
+        .intro {
+            margin: 9px 0 25px;
+            color: #71808d;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .field {
+            margin-bottom: 17px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 7px;
+            font-size: 13px;
+            font-weight: 700;
+        }
+
+        label span {
+            color: #d85c5c;
+        }
+
+        input {
+            width: 100%;
+            border: 1px solid #d4e0e4;
+            border-radius: 12px;
+            padding: 13px 14px;
+            font: inherit;
+            outline: none;
+            background: #fbfdfe;
+            transition:
+                border-color .2s ease,
+                box-shadow .2s ease;
+        }
+
+        input:focus {
+            border-color: #0f8091;
+            box-shadow:
+                0 0 0 4px rgba(15, 128, 145, 0.10);
+        }
+
+        .password-note {
+            margin-top: 6px;
+            color: #84929d;
+            font-size: 11px;
+        }
+
+        button {
+            width: 100%;
+            border: none;
+            border-radius: 12px;
+            padding: 14px;
+            background: #0f8091;
+            color: white;
+            font: inherit;
+            font-weight: 800;
+            cursor: pointer;
+            transition:
+                transform .2s ease,
+                box-shadow .2s ease,
+                background .2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            background: #0b6f7e;
+            box-shadow: 0 10px 24px rgba(15, 128, 145, 0.22);
+        }
+
+        button:disabled {
+            cursor: not-allowed;
+            opacity: .65;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .message {
+            display: none;
+            margin-bottom: 18px;
+            padding: 12px 14px;
+            border-radius: 11px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.success {
+            background: #e4f7ed;
+            color: #17653f;
+        }
+
+        .message.error {
+            background: #fff0f0;
+            color: #a33c3c;
+        }
+
+        .login-link {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 13px;
+            color: #71808d;
+        }
+
+        .login-link a {
+            color: #0f8091;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        .security-note {
+            margin-top: 18px;
+            padding: 11px 13px;
+            border-radius: 11px;
+            background: #f0f7f8;
+            color: #61747e;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 18px;
+            color: #87949e;
+            font-size: 11px;
+        }
+
+        @media (max-width: 520px) {
+
+            .card {
+                padding: 24px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+<div class="register-container">
+
+    <div class="brand">
+
+        <div class="brand-icon">
+            ✚
+        </div>
+
+        <div class="brand-name">
+            MediPredict<span>AI</span>
+        </div>
+
+        <div class="brand-sub">
+            Intelligent Health Assessment
+        </div>
+
+    </div>
+
+
+    <div class="card">
+
+        <div class="card-kicker">
+            Patient Account
+        </div>
+
+        <h1>
+            Create your account
+        </h1>
+
+        <p class="intro">
+            Register to keep your MediPredict AI assessments
+            connected to your patient account.
+        </p>
+
+
+        <div
+            id="message"
+            class="message"
+        ></div>
+
+
+        <form id="registerForm">
+
+            <div class="field">
+
+                <label for="name">
+                    Full name <span>*</span>
+                </label>
+
+                <input
+                    id="name"
+                    type="text"
+                    placeholder="Enter your full name"
+                    autocomplete="name"
+                    required
+                >
+
+            </div>
+
+
+            <div class="field">
+
+                <label for="email">
+                    Email address <span>*</span>
+                </label>
+
+                <input
+                    id="email"
+                    type="email"
+                    placeholder="Enter your email"
+                    autocomplete="email"
+                    required
+                >
+
+            </div>
+
+
+            <div class="field">
+
+                <label for="password">
+                    Password <span>*</span>
+                </label>
+
+                <input
+                    id="password"
+                    type="password"
+                    placeholder="Create a password"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+                <div class="password-note">
+                    Minimum 8 characters.
+                </div>
+
+            </div>
+
+
+            <div class="field">
+
+                <label for="confirmPassword">
+                    Confirm password <span>*</span>
+                </label>
+
+                <input
+                    id="confirmPassword"
+                    type="password"
+                    placeholder="Enter password again"
+                    autocomplete="new-password"
+                    minlength="8"
+                    required
+                >
+
+            </div>
+
+
+            <button
+                id="registerBtn"
+                type="submit"
+            >
+                Create Account →
+            </button>
+
+        </form>
+
+
+        <div class="login-link">
+
+            Already have an account?
+
+            <a href="/login">
+                Login
+            </a>
+
+        </div>
+
+
+        <div class="security-note">
+
+            🔒 Your password is securely hashed before it is
+            stored. MediPredict AI does not store your plain-text
+            password.
+
+        </div>
+
+    </div>
+
+
+    <footer>
+        MEDIPREDICT AI · AIML LAB PROJECT
+    </footer>
+
+</div>
+
+
+<script>
+
+const form =
+    document.getElementById("registerForm");
+
+const registerBtn =
+    document.getElementById("registerBtn");
+
+const message =
+    document.getElementById("message");
+
+
+function showMessage(text, type) {
+
+    message.textContent = text;
+
+    message.className =
+        "message show " + type;
+
+}
+
+
+form.addEventListener("submit", async event => {
+
+    event.preventDefault();
+
+    const name =
+        document.getElementById("name").value.trim();
+
+    const email =
+        document.getElementById("email").value.trim();
+
+    const password =
+        document.getElementById("password").value;
+
+    const confirmPassword =
+        document.getElementById("confirmPassword").value;
+
+
+    if (password !== confirmPassword) {
+
+        showMessage(
+            "Passwords do not match.",
+            "error"
+        );
+
+        return;
+    }
+
+
+    registerBtn.disabled = true;
+
+    registerBtn.textContent =
+        "Creating account...";
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/register",
+                {
+                    method: "POST",
+
+                    headers: {
+                        "Content-Type":
+                            "application/json"
+                    },
+
+                    body: JSON.stringify({
+                        name,
+                        email,
+                        password,
+                        confirm_password:
+                            confirmPassword
+                    })
+                }
+            );
+
+
+        const data =
+            await response.json();
+
+
+        if (!response.ok || !data.success) {
+
+            showMessage(
+                data.message ||
+                "Registration failed.",
+                "error"
+            );
+
+            return;
+        }
+
+
+        showMessage(
+            "Account created successfully! You can now log in.",
+            "success"
+        );
+
+
+        form.reset();
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        showMessage(
+            "Unable to connect to the server.",
+            "error"
+        );
+
+    }
+
+    finally {
+
+        registerBtn.disabled = false;
+
+        registerBtn.textContent =
+            "Create Account →";
+
+    }
+
+});
+
+</script>
+
+</body>
+
+</html>
